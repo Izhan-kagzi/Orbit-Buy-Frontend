@@ -233,6 +233,10 @@ const AdminMaintenance = lazy(
   () => import("./pages/admin/AdminMaintenance")
 );
 
+const AdminReels = lazy(
+  () => import("./pages/admin/AdminReels")
+);
+
 /* ============================================================
    APP
 ============================================================ */
@@ -614,6 +618,15 @@ function App() {
                   element={
                     <StaffRoute>
                       <AdminFlashSale />
+                    </StaffRoute>
+                  }
+                />
+
+                <Route
+                  path="/admin/reels"
+                  element={
+                    <StaffRoute>
+                      <AdminReels />
                     </StaffRoute>
                   }
                 />

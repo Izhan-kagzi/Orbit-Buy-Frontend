@@ -17,6 +17,7 @@ import {
   FiAlertCircle,
   FiClock,
   FiTool,
+  FiInstagram,
 } from "react-icons/fi";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -32,6 +33,7 @@ const adminNavItems = [
   { to: "/admin/coupons", label: "Coupons", icon: FiTag },
   { to: "/admin/managers", label: "Managers", icon: FiUsers },
   { to: "/admin/flash-sale", label: "Flash Sale", icon: FiZap },
+  { to: "/admin/reels", label: "Instagram Reels", icon: FiInstagram },
   { to: "/admin/maintenance", label: "Maintenance", icon: FiTool },
 ];
 
@@ -43,6 +45,7 @@ const managerNavItems = [
   { to: "/admin/cancellations", label: "Cancellations", icon: FiXCircle },
   { to: "/admin/reviews", label: "Reviews", icon: FiMessageCircle },
   { to: "/admin/flash-sale", label: "Flash Sale", icon: FiZap },
+  { to: "/admin/reels", label: "Instagram Reels", icon: FiInstagram },
   { to: "/admin/maintenance", label: "Maintenance", icon: FiTool },
 ];
 
