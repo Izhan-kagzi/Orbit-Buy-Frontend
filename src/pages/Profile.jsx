@@ -798,15 +798,33 @@ export default function Profile() {
         {/* QUICK OVERVIEW */}
         <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {[
-            { label: "Orders placed", value: recentOrders.length, icon: FiPackage, note: "Your purchase history" },
-            { label: "Saved wishlist", value: wishlistItems.length, icon: FiHeart, note: "Items you love" },
-            { label: "Items in cart", value: cartItems.length, icon: FiShoppingCart, note: "Ready when you are" },
+            { label: "Orders placed", value: recentOrders.length, icon: FiPackage, note: "Your purchase history", section: "orders" },
+            { label: "Saved wishlist", value: wishlistItems.length, icon: FiHeart, note: "Items you love", section: "wishlist" },
+            { label: "Items in cart", value: cartItems.length, icon: FiShoppingCart, note: "Ready when you are", section: "cart" },
           ].map((stat) => {
             const StatIcon = stat.icon;
-            return <div key={stat.label} className="flex items-center gap-4 rounded-[22px] border border-gray-200 bg-white p-4 transition-colors hover:border-[#d9c3a3]/25 hover:bg-gray-50 sm:p-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#d9c3a3]/15 bg-[#d9c3a3]/[0.08] text-brand-primary"><StatIcon size={20} /></div>
-              <div className="min-w-0"><p className="text-xs font-medium text-gray-600">{stat.label}</p><p className="mt-0.5 text-2xl font-semibold tracking-tight text-brand-dark">{stat.value}</p><p className="mt-0.5 text-[11px] text-gray-400">{stat.note}</p></div>
-            </div>;
+            return <button
+              key={stat.label}
+              type="button"
+              onClick={() => setActiveSection(stat.section)}
+              aria-label={`${stat.label}: ${stat.value}. View ${stat.section}.`}
+              className="group relative flex min-h-[150px] w-full flex-col justify-between overflow-hidden rounded-[24px] border border-gray-200 bg-white p-5 text-left shadow-[0_8px_24px_rgba(3,30,61,0.045)] transition-all duration-300 hover:-translate-y-1 hover:border-brand-tan hover:shadow-[0_16px_36px_rgba(3,30,61,0.1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-primary/15 sm:p-6"
+            >
+              <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-9 h-28 w-28 rounded-full border border-brand-tan/20 transition-transform duration-500 group-hover:scale-125" />
+              <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-4 h-16 w-16 rounded-full border border-brand-tan/15" />
+              <span className="relative flex items-start justify-between">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-primary text-white shadow-[0_8px_18px_rgba(9,51,90,0.18)]"><StatIcon size={20} /></span>
+                <span className="rounded-full bg-brand-tan/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-brown">Overview</span>
+              </span>
+              <span className="relative mt-5 flex items-end justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">{stat.label}</span>
+                  <span className="mt-1 block text-3xl font-bold leading-none tracking-tight text-brand-dark">{stat.value}</span>
+                  <span className="mt-2 block text-xs text-gray-500">{stat.note}</span>
+                </span>
+                <span className="mb-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 text-brand-primary transition-all group-hover:border-brand-primary group-hover:bg-brand-primary group-hover:text-white"><FiChevronRight size={17} /></span>
+              </span>
+            </button>;
           })}
         </div>
 
