@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../services/api";
+import { useAuth } from "../hooks/useAuth";
 import {
   FiArrowUpRight,
   FiCheckCircle,
@@ -67,7 +69,7 @@ const faqs = [
   {
     question: "How can I check my complaint status?",
     answer:
-      "Keep your complaint reference number after submission. If your website has a complaint tracking feature, you can use that number to check your status. Otherwise, contact our support team for an update.",
+      "Sign in and open My Complaints in your profile to review your complaint and any replies from our support team.",
   },
   {
     question: "What should I include in my complaint?",
@@ -85,14 +87,20 @@ const inputClasses =
   "w-full rounded-2xl border border-gray-200 bg-white px-4 py-3.5 text-sm text-[#031e3d] outline-none transition-all duration-300 placeholder:text-gray-400 hover:border-gray-300 focus:border-[#09335a] focus:ring-4 focus:ring-[#09335a]/5";
 
 const CustomerCare = () => {
+  const { user } = useAuth();
   const [form, setForm] = useState({
-    name: "",
-    email: "",
+    name: user?.name || "",
+    email: user?.email || "",
     orderId: "",
     category: "",
     subject: "",
     message: "",
   });
+
+  useEffect(() => {
+    if (!user) return;
+    setForm((previous) => ({ ...previous, name: previous.name || user.name || "", email: previous.email || user.email || "" }));
+  }, [user?.name, user?.email]);
 
   const [files, setFiles] = useState([]);
   const [openFaq, setOpenFaq] = useState(0);
@@ -170,36 +178,10 @@ const CustomerCare = () => {
     setIsSubmitting(true);
 
     try {
-      /*
-       * BACKEND INTEGRATION
-       *
-       * Connect this form to your complaint API here.
-       *
-       * Example:
-       *
-       * const formData = new FormData();
-       *
-       * Object.entries(form).forEach(([key, value]) => {
-       *   formData.append(key, value);
-       * });
-       *
-       * files.forEach((file) => {
-       *   formData.append("attachments", file);
-       * });
-       *
-       * const response = await fetch("/api/complaints", {
-       *   method: "POST",
-       *   body: formData,
-       * });
-       *
-       * if (!response.ok) {
-       *   throw new Error("Unable to submit your complaint.");
-       * }
-       */
-
-      // Remove this demo success behavior when connecting your backend.
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
+      const formData = new FormData();
+      Object.entries(form).forEach(([key, value]) => formData.append(key, value));
+      files.forEach((file) => formData.append("attachments", file));
+      await api.post("/complaints", formData, { isFormData: true });
       setIsSubmitted(true);
     } catch (submissionError) {
       setError(
@@ -355,9 +337,8 @@ const CustomerCare = () => {
                   </h3>
 
                   <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
-                    Your complaint form has been completed. Connect this
-                    page to your backend to save the complaint and generate
-                    a real reference number.
+                    Your complaint has been sent to our support team. You can
+                    follow staff replies from the Complaints section in your profile.
                   </p>
 
                   <button
@@ -837,8 +818,8 @@ const CustomerCare = () => {
                       </h4>
 
                       <p className="mt-1 text-xs leading-6 text-gray-500">
-                        Your complaint can be reviewed once it reaches our
-                        support system.
+                        Your complaint is saved securely for our support team
+                        to review and reply to.
                       </p>
                     </div>
                   </div>

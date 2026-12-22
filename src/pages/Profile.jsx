@@ -12,6 +12,7 @@ import {
   FiShoppingCart,
   FiCreditCard,
   FiStar,
+  FiMessageCircle,
   FiEdit2,
   FiSave,
   FiX,
@@ -182,6 +183,8 @@ export default function Profile() {
 
   const [cartHistory, setCartHistory] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [complaints, setComplaints] = useState([]);
+  const [loadingComplaints, setLoadingComplaints] = useState(true);
   const [paymentMethods, setPaymentMethods] = useState([]);
 
   const [showPaymentForm, setShowPaymentForm] = useState(false);
@@ -304,6 +307,16 @@ export default function Profile() {
   useEffect(() => {
     loadOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let mounted = true;
+    api.get("/complaints/my")
+      .then((res) => { if (mounted) setComplaints(res?.complaints || []); })
+      .catch((error) => { if (mounted) showToast(error.message || "Unable to load complaints.", "error"); })
+      .finally(() => { if (mounted) setLoadingComplaints(false); });
+    return () => { mounted = false; };
   }, [isAuthenticated]);
 
   /*
@@ -625,6 +638,7 @@ export default function Profile() {
     { id: "cart", label: "Cart", icon: FiShoppingCart },
     { id: "payments", label: "Payment Methods", icon: FiCreditCard },
     { id: "reviews", label: "My Reviews", icon: FiStar },
+    { id: "complaints", label: "My Complaints", icon: FiMessageCircle },
   ];
 
   /*
@@ -1620,6 +1634,29 @@ export default function Profile() {
                     ))}
                   </div>
                 )}
+              </div>
+            )}
+
+            {activeSection === "complaints" && (
+              <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+                <h2 className="text-xl font-bold text-white">My Complaints</h2>
+                <p className="mb-6 mt-1 text-sm text-[#c1cddd]">Your support requests and replies from the Orbit Buy team.</p>
+                {loadingComplaints ? <div className="h-24 animate-pulse rounded-2xl bg-white/[0.06]" /> : complaints.length === 0 ? (
+                  <div className="py-12 text-center text-sm text-[#a9bdd0]">You haven’t submitted any complaints yet.</div>
+                ) : <div className="space-y-4">
+                  {complaints.map((complaint) => (
+                    <article key={complaint.id} className="rounded-2xl border border-white/[0.1] p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div><h3 className="font-semibold text-white">{complaint.subject || complaint.category}</h3><p className="mt-1 text-xs text-[#a9bdd0]">{complaint.category} · {new Date(complaint.createdAt).toLocaleString()}</p></div>
+                        <span className="rounded-full bg-[#d9c3a3]/10 px-3 py-1 text-xs font-semibold capitalize text-[#d9c3a3]">{complaint.status}</span>
+                      </div>
+                      {complaint.orderId && <p className="mt-3 text-xs text-[#a9bdd0]">Order: {complaint.orderId}</p>}
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#dce6ef]">{complaint.message}</p>
+                      {!!complaint.attachments?.length && <div className="mt-3 flex flex-wrap gap-2">{complaint.attachments.map((file, i) => <a key={`${file.url}-${i}`} href={getImageUrl(file.url)} download={file.name} target="_blank" rel="noreferrer" className="text-xs text-[#d9c3a3] underline">Download {file.name}</a>)}</div>}
+                      {!!complaint.replies?.length && <div className="mt-5 space-y-3 border-l-2 border-[#d9c3a3]/50 pl-4">{complaint.replies.map((reply, i) => <div key={i}><p className="text-xs font-semibold text-[#d9c3a3]">Orbit Buy Support · {new Date(reply.repliedAt).toLocaleString()}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-white">{reply.message}</p></div>)}</div>}
+                    </article>
+                  ))}
+                </div>}
               </div>
             )}
 
