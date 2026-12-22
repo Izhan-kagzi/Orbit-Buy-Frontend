@@ -23,7 +23,7 @@ import {
   FiPhone,
   FiPackage,
   FiTruck,
-  FiFileText,
+  FiDownload,
   FiPlus,
   FiCheckCircle,
   FiClock,
@@ -180,6 +180,7 @@ export default function Profile() {
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [ordersError, setOrdersError] = useState("");
   const [recentOrders, setRecentOrders] = useState([]);
+  const [invoiceLoadingId, setInvoiceLoadingId] = useState(null);
 
   const [cartHistory, setCartHistory] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -301,6 +302,26 @@ export default function Profile() {
       setRecentOrders([]);
     } finally {
       setLoadingOrders(false);
+    }
+  };
+
+  const downloadInvoice = async (orderId) => {
+    if (!orderId) return;
+    setInvoiceLoadingId(orderId);
+    try {
+      const file = await api.get(`/orders/${encodeURIComponent(orderId)}/invoice`, { responseType: "blob" });
+      const objectUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `invoice-${orderId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (error) {
+      showToast(error.message || "Unable to download this invoice.", "error");
+    } finally {
+      setInvoiceLoadingId(null);
     }
   };
 
@@ -648,10 +669,10 @@ export default function Profile() {
   */
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#031e3d] text-[#f5efe6]">
+    <main className="relative min-h-screen overflow-hidden bg-gray-50 text-brand-dark">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 right-[-8rem] h-[32rem] w-[32rem] rounded-full bg-[#0b4778]/30 blur-3xl" />
-        <div className="absolute top-[38rem] -left-40 h-[26rem] w-[26rem] rounded-full bg-[#d9c3a3]/[0.06] blur-3xl" />
+        <div className="absolute -top-40 right-[-8rem] h-[32rem] w-[32rem] rounded-full bg-brand-primary/5 blur-3xl" />
+        <div className="absolute top-[38rem] -left-40 h-[26rem] w-[26rem] rounded-full bg-brand-tan/10 blur-3xl" />
         <div className="absolute inset-0 opacity-[0.035]" style={{ backgroundImage: "radial-gradient(#d9c3a3 0.7px, transparent 0.7px)", backgroundSize: "18px 18px" }} />
       </div>
       <section className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-28 md:pt-32 pb-14">
@@ -664,22 +685,22 @@ export default function Profile() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#d9c3a3] shadow-[0_0_10px_#d9c3a3]" />
               Your personal space
             </div>
-            <h1 className="max-w-3xl text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
-              Welcome back, <span className="text-[#d9c3a3]">{displayName.split(' ')[0]}</span>
+            <h1 className="max-w-3xl text-3xl font-semibold tracking-[-0.04em] text-brand-dark sm:text-4xl lg:text-5xl">
+              Welcome back, <span className="text-brand-primary">{displayName.split(' ')[0]}</span>
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#a9bdd0] sm:text-base">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-500 sm:text-base">
               Everything you need to manage your account, purchases and preferences — all in one place.
             </p>
           </div>
-          <div className="hidden shrink-0 items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3 sm:flex">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d9c3a3]/10 text-[#d9c3a3]"><FiUser size={19} /></div>
-            <div><p className="text-xs text-[#8fa9c1]">Signed in as</p><p className="mt-0.5 max-w-[210px] truncate text-sm font-medium text-white">{displayEmail || displayName}</p></div>
+            <div className="hidden shrink-0 items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm sm:flex">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d9c3a3]/10 text-brand-primary"><FiUser size={19} /></div>
+            <div><p className="text-xs text-gray-500">Signed in as</p><p className="mt-0.5 max-w-[210px] truncate text-sm font-medium text-brand-dark">{displayEmail || displayName}</p></div>
           </div>
         </div>
 
         {/* PROFILE HEADER CARD */}
 
-        <div className="group relative mb-7 overflow-hidden rounded-[30px] border border-white/[0.11] bg-gradient-to-br from-[#0b3b66] via-[#09335a] to-[#062747] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.22)] sm:p-8">
+        <div className="group relative mb-7 overflow-hidden rounded-[30px] border border-gray-200 bg-white p-5 shadow-[0_24px_70px_rgba(0,0,0,0.22)] sm:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#d9c3a3]/10 sm:h-80 sm:w-80" />
           <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-12 h-48 w-48 rounded-full border border-[#d9c3a3]/10 sm:h-64 sm:w-64" />
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -699,7 +720,7 @@ export default function Profile() {
                   type="button"
                   onClick={handleProfilePictureClick}
                   disabled={uploadingPicture}
-                  className="group relative block h-24 w-24 overflow-hidden rounded-[28px] border border-white/20 bg-[#031e3d] shadow-[0_16px_40px_rgba(0,0,0,0.28)] ring-4 ring-[#d9c3a3]/10 transition-transform duration-300 hover:scale-[1.03] sm:h-28 sm:w-28"
+                  className="group relative block h-24 w-24 overflow-hidden rounded-[28px] border border-white/20 bg-gray-100 shadow-[0_16px_40px_rgba(0,0,0,0.28)] ring-4 ring-[#d9c3a3]/10 transition-transform duration-300 hover:scale-[1.03] sm:h-28 sm:w-28"
                   aria-label="Change profile picture"
                 >
                   <img
@@ -727,7 +748,7 @@ export default function Profile() {
                     type="button"
                     onClick={handleRemoveProfilePicture}
                     disabled={removingPicture}
-                    className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#09335a] border border-white/[0.12] shadow flex items-center justify-center text-red-300 hover:bg-red-500/10 transition"
+                    className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#09335a] border border-gray-200 shadow flex items-center justify-center text-red-300 hover:bg-red-500/10 transition"
                     title="Remove profile picture"
                   >
                     <FiTrash2 size={14} />
@@ -736,12 +757,12 @@ export default function Profile() {
               </div>
 
               <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200"><FiCheckCircle size={12} /> Account active</div>
-                <h2 className="break-words text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700"><FiCheckCircle size={12} /> Account active</div>
+                <h2 className="break-words text-2xl font-semibold tracking-tight text-brand-dark sm:text-3xl">
                   {displayName}
                 </h2>
 
-                <div className="flex flex-col gap-1 mt-2 text-sm text-[#c1cddd]">
+                <div className="flex flex-col gap-1 mt-2 text-sm text-gray-600">
                   {displayEmail && (
                     <span className="flex items-center gap-2">
                       <FiMail />
@@ -782,9 +803,9 @@ export default function Profile() {
             { label: "Items in cart", value: cartItems.length, icon: FiShoppingCart, note: "Ready when you are" },
           ].map((stat) => {
             const StatIcon = stat.icon;
-            return <div key={stat.label} className="flex items-center gap-4 rounded-[22px] border border-white/[0.09] bg-white/[0.035] p-4 transition-colors hover:border-[#d9c3a3]/25 hover:bg-white/[0.055] sm:p-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#d9c3a3]/15 bg-[#d9c3a3]/[0.08] text-[#d9c3a3]"><StatIcon size={20} /></div>
-              <div className="min-w-0"><p className="text-xs font-medium text-[#9cb2c8]">{stat.label}</p><p className="mt-0.5 text-2xl font-semibold tracking-tight text-white">{stat.value}</p><p className="mt-0.5 text-[11px] text-[#7793ad]">{stat.note}</p></div>
+            return <div key={stat.label} className="flex items-center gap-4 rounded-[22px] border border-gray-200 bg-white p-4 transition-colors hover:border-[#d9c3a3]/25 hover:bg-gray-50 sm:p-5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#d9c3a3]/15 bg-[#d9c3a3]/[0.08] text-brand-primary"><StatIcon size={20} /></div>
+              <div className="min-w-0"><p className="text-xs font-medium text-gray-600">{stat.label}</p><p className="mt-0.5 text-2xl font-semibold tracking-tight text-brand-dark">{stat.value}</p><p className="mt-0.5 text-[11px] text-gray-400">{stat.note}</p></div>
             </div>;
           })}
         </div>
@@ -796,7 +817,7 @@ export default function Profile() {
           {/* SIDEBAR */}
 
           <aside>
-            <div className="rounded-[26px] border border-white/[0.09] bg-[#06294a]/90 p-2 shadow-[0_20px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl lg:sticky lg:top-28">
+            <div className="rounded-[26px] border border-gray-200 bg-white p-2 shadow-[0_20px_55px_rgba(0,0,0,0.16)] backdrop-blur-xl lg:sticky lg:top-28">
               {sections.map((section) => {
                 const Icon = section.icon;
                 const active = activeSection === section.id;
@@ -809,10 +830,10 @@ export default function Profile() {
                     className={`group w-full flex items-center gap-3 rounded-2xl px-3.5 py-3.5 text-left text-sm font-semibold transition-all duration-200 ${
                       active
                         ? "bg-[#d9c3a3] text-[#031e3d] shadow-[0_8px_22px_rgba(0,0,0,0.16)]"
-                        : "text-[#a9bfd3] hover:bg-white/[0.055] hover:text-white"
+                        : "text-gray-600 hover:bg-gray-50 hover:text-brand-dark"
                     }`}
                   >
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${active ? "bg-[#031e3d]/[0.08]" : "bg-white/[0.045] group-hover:bg-[#d9c3a3]/10"}`}><Icon size={17} /></span>
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${active ? "bg-gray-100/[0.08]" : "bg-gray-100 group-hover:bg-[#d9c3a3]/10"}`}><Icon size={17} /></span>
                     <span className="flex-1">{section.label}</span>
                     {active && <FiChevronRight className="ml-auto" />}
                   </button>
@@ -830,15 +851,15 @@ export default function Profile() {
             {activeSection === "profile" && (
               <div className="space-y-6">
 
-                <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+                <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                   <div className="flex items-center justify-between gap-4 mb-7">
                     <div>
-                      <h2 className="text-xl font-bold text-[#f5efe6]">
+                      <h2 className="text-xl font-bold text-brand-dark">
                         Personal Information
                       </h2>
 
-                      <p className="text-sm text-[#c1cddd] mt-1">
+                      <p className="text-sm text-gray-600 mt-1">
                         Keep your account information up to date.
                       </p>
                     </div>
@@ -847,7 +868,7 @@ export default function Profile() {
                       <button
                         type="button"
                         onClick={handleEditProfile}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#e9d9c3] hover:text-[#f5efe6]"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-brand-primary hover:text-brand-dark"
                       >
                         <FiEdit2 />
                         Edit
@@ -858,7 +879,7 @@ export default function Profile() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#c1cddd] mb-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                         Display Name
                       </label>
 
@@ -866,17 +887,17 @@ export default function Profile() {
                         <input
                           value={editedName}
                           onChange={(e) => setEditedName(e.target.value)}
-                          className="w-full rounded-xl border border-white/[0.12] bg-[#031e3d]/80 text-[#f5efe6] placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3]"
+                          className="w-full rounded-xl border border-gray-200 bg-white text-brand-dark placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3]"
                         />
                       ) : (
-                        <div className="rounded-xl border border-white/[0.07] bg-[#031e3d]/70 px-4 py-3 text-sm text-[#f5efe6]">
+                        <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-brand-dark">
                           {displayName}
                         </div>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#c1cddd] mb-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                         Email Address
                       </label>
 
@@ -885,17 +906,17 @@ export default function Profile() {
                           type="email"
                           value={editedEmail}
                           onChange={(e) => setEditedEmail(e.target.value)}
-                          className="w-full rounded-xl border border-white/[0.12] bg-[#031e3d]/80 text-[#f5efe6] placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3]"
+                          className="w-full rounded-xl border border-gray-200 bg-white text-brand-dark placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3]"
                         />
                       ) : (
-                        <div className="rounded-xl border border-white/[0.07] bg-[#031e3d]/70 px-4 py-3 text-sm text-[#f5efe6]">
+                        <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-brand-dark">
                           {displayEmail || "Not provided"}
                         </div>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#c1cddd] mb-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                         Phone Number
                       </label>
 
@@ -904,10 +925,10 @@ export default function Profile() {
                           type="tel"
                           value={editedMobile}
                           onChange={(e) => setEditedMobile(e.target.value)}
-                          className="w-full rounded-xl border border-white/[0.12] bg-[#031e3d]/80 text-[#f5efe6] placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3]"
+                          className="w-full rounded-xl border border-gray-200 bg-white text-brand-dark placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3]"
                         />
                       ) : (
-                        <div className="rounded-xl border border-white/[0.07] bg-[#031e3d]/70 px-4 py-3 text-sm text-[#f5efe6]">
+                        <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-brand-dark">
                           {displayMobile || "Not provided"}
                         </div>
                       )}
@@ -916,7 +937,7 @@ export default function Profile() {
                   </div>
 
                   {isEditingProfile && (
-                    <div className="flex flex-wrap gap-3 mt-7 pt-6 border-t border-white/[0.09]">
+                    <div className="flex flex-wrap gap-3 mt-7 pt-6 border-t border-gray-200">
                       <button
                         type="button"
                         onClick={handleSaveProfile}
@@ -931,7 +952,7 @@ export default function Profile() {
                         type="button"
                         onClick={handleCancelEditProfile}
                         disabled={savingProfile}
-                        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/[0.13] text-[#e9d9c3] text-sm font-semibold hover:bg-[#031e3d]"
+                        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-200 text-brand-primary text-sm font-semibold hover:bg-gray-100"
                       >
                         <FiX />
                         Cancel
@@ -942,26 +963,26 @@ export default function Profile() {
 
                 {/* Addresses */}
 
-                <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+                <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                   <div className="flex items-center justify-between gap-4 mb-7">
                     <div>
-                      <h2 className="text-xl font-bold text-[#f5efe6]">
+                      <h2 className="text-xl font-bold text-brand-dark">
                         Addresses
                       </h2>
 
-                      <p className="text-sm text-[#c1cddd] mt-1">
+                      <p className="text-sm text-gray-600 mt-1">
                         Manage your shipping and billing addresses.
                       </p>
                     </div>
 
-                    <FiMapPin className="text-[#a8bbcf]" size={22} />
+                    <FiMapPin className="text-gray-500" size={22} />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#c1cddd] mb-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                         Shipping Address
                       </label>
 
@@ -970,12 +991,12 @@ export default function Profile() {
                         onChange={(e) => setShippingAddress(e.target.value)}
                         rows={5}
                         placeholder="Enter your shipping address"
-                        className="w-full rounded-xl border border-white/[0.12] bg-[#031e3d]/80 text-[#f5efe6] placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3] resize-none"
+                        className="w-full rounded-xl border border-gray-200 bg-white text-brand-dark placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3] resize-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#c1cddd] mb-2">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                         Billing Address
                       </label>
 
@@ -984,7 +1005,7 @@ export default function Profile() {
                         onChange={(e) => setBillingAddress(e.target.value)}
                         rows={5}
                         placeholder="Enter your billing address"
-                        className="w-full rounded-xl border border-white/[0.12] bg-[#031e3d]/80 text-[#f5efe6] placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3] resize-none"
+                        className="w-full rounded-xl border border-gray-200 bg-white text-brand-dark placeholder:text-[#7890aa] px-4 py-3 text-sm outline-none transition-colors focus:border-[#d9c3a3] resize-none"
                       />
                     </div>
 
@@ -1006,15 +1027,15 @@ export default function Profile() {
             {/* ORDERS */}
 
             {activeSection === "orders" && (
-              <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+              <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                 <div className="flex items-center justify-between mb-7">
                   <div>
-                    <h2 className="text-xl font-bold text-[#f5efe6]">
+                    <h2 className="text-xl font-bold text-brand-dark">
                       My Orders
                     </h2>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       View your past purchases and delivery status.
                     </p>
                   </div>
@@ -1024,7 +1045,7 @@ export default function Profile() {
                       type="button"
                       onClick={loadOrders}
                       disabled={loadingOrders}
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/[0.12] text-xs font-semibold text-[#d9c3a3] hover:bg-[#031e3d] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-xs font-semibold text-brand-primary hover:bg-gray-100 disabled:opacity-50"
                       title="Refresh orders"
                     >
                       <FiRefreshCw
@@ -1033,7 +1054,7 @@ export default function Profile() {
                       Refresh
                     </button>
 
-                    <FiPackage size={24} className="text-[#a8bbcf]" />
+                    <FiPackage size={24} className="text-gray-500" />
                   </div>
                 </div>
 
@@ -1048,13 +1069,13 @@ export default function Profile() {
                   </div>
                 ) : ordersError ? (
                   <div className="text-center py-14">
-                    <FiPackage size={42} className="mx-auto text-[#6f8ba8]" />
+                    <FiPackage size={42} className="mx-auto text-gray-400" />
 
-                    <h3 className="mt-4 font-semibold text-[#f5efe6]">
+                    <h3 className="mt-4 font-semibold text-brand-dark">
                       Couldn't load your orders
                     </h3>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       {ordersError}
                     </p>
 
@@ -1068,13 +1089,13 @@ export default function Profile() {
                   </div>
                 ) : recentOrders.length === 0 ? (
                   <div className="text-center py-14">
-                    <FiShoppingBag size={42} className="mx-auto text-[#6f8ba8]" />
+                    <FiShoppingBag size={42} className="mx-auto text-gray-400" />
 
-                    <h3 className="mt-4 font-semibold text-[#f5efe6]">
+                    <h3 className="mt-4 font-semibold text-brand-dark">
                       No orders found
                     </h3>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Your orders will appear here.
                     </p>
 
@@ -1102,16 +1123,16 @@ export default function Profile() {
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
                             <div>
-                              <p className="text-xs text-[#a8bbcf] uppercase tracking-wider">
+                              <p className="text-xs text-gray-500 uppercase tracking-wider">
                                 Order
                               </p>
 
-                              <p className="font-semibold text-[#f5efe6] mt-1">
+                              <p className="font-semibold text-brand-dark mt-1">
                                 #{orderId || "Pending"}
                               </p>
 
                               {orderDate && (
-                                <p className="text-xs text-[#a8bbcf] mt-1">
+                                <p className="text-xs text-gray-500 mt-1">
                                   {new Date(orderDate).toLocaleDateString(
                                     "en-IN",
                                     {
@@ -1133,20 +1154,20 @@ export default function Profile() {
                               {status}
                             </div>
 
-                            <div className="font-bold text-[#f5efe6]">
+                            <div className="font-bold text-brand-dark">
                               {formatCurrency(getOrderTotal(order))}
                             </div>
                           </div>
 
                           {order.items?.length > 0 && (
-                            <div className="mt-5 pt-5 border-t border-white/[0.09] flex gap-3 overflow-x-auto">
+                            <div className="mt-5 pt-5 border-t border-gray-200 flex gap-3 overflow-x-auto">
                               {order.items.slice(0, 5).map((item, itemIndex) => {
                                 const image = getItemImage(item);
 
                                 return (
                                   <div
                                     key={itemIndex}
-                                    className="shrink-0 w-16 h-16 rounded-xl bg-[#031e3d] overflow-hidden"
+                                    className="shrink-0 w-16 h-16 rounded-xl bg-gray-100 overflow-hidden"
                                   >
                                     {image ? (
                                       <img
@@ -1155,7 +1176,7 @@ export default function Profile() {
                                         className="w-full h-full object-cover"
                                       />
                                     ) : (
-                                      <div className="w-full h-full flex items-center justify-center text-[#6f8ba8]">
+                                      <div className="w-full h-full flex items-center justify-center text-gray-400">
                                         <FiPackage />
                                       </div>
                                     )}
@@ -1172,22 +1193,19 @@ export default function Profile() {
                                 navigate(`/order-confirmation/${orderId}`)
                               }
                               disabled={!orderId}
-                              className="px-4 py-2 rounded-lg border border-white/[0.12] text-sm font-semibold hover:bg-[#031e3d] disabled:opacity-50"
+                              className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold hover:bg-gray-100 disabled:opacity-50"
                             >
                               View Order
                             </button>
 
                             <button
                               type="button"
-                              onClick={() =>
-                                showToast(
-                                  "Invoice download will be connected when the invoice endpoint is added."
-                                )
-                              }
-                              className="px-4 py-2 rounded-lg border border-white/[0.12] text-sm font-semibold hover:bg-[#031e3d] inline-flex items-center gap-2"
+                              onClick={() => downloadInvoice(orderId)}
+                              disabled={!orderId || invoiceLoadingId === orderId}
+                              className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold hover:bg-gray-100 inline-flex items-center gap-2 disabled:opacity-50"
                             >
-                              <FiFileText />
-                              Invoice
+                              {invoiceLoadingId === orderId ? <FiRefreshCw className="animate-spin" /> : <FiDownload />}
+                              {invoiceLoadingId === orderId ? "Preparing…" : "Download invoice"}
                             </button>
 
                             <button
@@ -1213,31 +1231,31 @@ export default function Profile() {
             {/* WISHLIST */}
 
             {activeSection === "wishlist" && (
-              <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+              <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                 <div className="flex items-center justify-between mb-7">
                   <div>
-                    <h2 className="text-xl font-bold text-[#f5efe6]">
+                    <h2 className="text-xl font-bold text-brand-dark">
                       Wishlist
                     </h2>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Products you saved for later.
                     </p>
                   </div>
 
-                  <FiHeart size={24} className="text-[#a8bbcf]" />
+                  <FiHeart size={24} className="text-gray-500" />
                 </div>
 
                 {wishlistItems.length === 0 ? (
                   <div className="text-center py-14">
-                    <FiHeart size={42} className="mx-auto text-[#6f8ba8]" />
+                    <FiHeart size={42} className="mx-auto text-gray-400" />
 
-                    <h3 className="mt-4 font-semibold text-[#f5efe6]">
+                    <h3 className="mt-4 font-semibold text-brand-dark">
                       Your wishlist is empty
                     </h3>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Save products you love and find them here.
                     </p>
                   </div>
@@ -1251,7 +1269,7 @@ export default function Profile() {
                           key={item?.id || item?._id || index}
                           className="border border-[#1c4a70] rounded-2xl overflow-hidden group"
                         >
-                          <div className="aspect-square bg-[#031e3d]">
+                          <div className="aspect-square bg-gray-100">
                             {image ? (
                               <img
                                 src={image}
@@ -1259,18 +1277,18 @@ export default function Profile() {
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-[#6f8ba8]">
+                              <div className="w-full h-full flex items-center justify-center text-gray-400">
                                 <FiHeart size={30} />
                               </div>
                             )}
                           </div>
 
                           <div className="p-4">
-                            <h3 className="text-sm font-semibold text-[#f5efe6] line-clamp-2">
+                            <h3 className="text-sm font-semibold text-brand-dark line-clamp-2">
                               {getItemName(item)}
                             </h3>
 
-                            <p className="mt-2 font-bold text-[#f5efe6]">
+                            <p className="mt-2 font-bold text-brand-dark">
                               {formatCurrency(getItemPrice(item))}
                             </p>
                           </div>
@@ -1287,21 +1305,21 @@ export default function Profile() {
             {activeSection === "cart" && (
               <div className="space-y-6">
 
-                <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+                <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
                     <div>
-                      <h2 className="text-xl font-bold text-[#f5efe6]">
+                      <h2 className="text-xl font-bold text-brand-dark">
                         Current Cart
                       </h2>
 
-                      <p className="text-sm text-[#c1cddd] mt-1">
+                      <p className="text-sm text-gray-600 mt-1">
                         Products currently in your shopping cart.
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 rounded-full bg-[#164267] text-xs font-semibold text-[#d9c3a3]">
+                      <span className="px-3 py-1 rounded-full bg-[#164267] text-xs font-semibold text-brand-primary">
                         {cartItems.length} items
                       </span>
 
@@ -1319,9 +1337,9 @@ export default function Profile() {
 
                   {cartItems.length === 0 ? (
                     <div className="text-center py-12">
-                      <FiShoppingCart size={42} className="mx-auto text-[#6f8ba8]" />
+                      <FiShoppingCart size={42} className="mx-auto text-gray-400" />
 
-                      <h3 className="mt-4 font-semibold text-[#f5efe6]">
+                      <h3 className="mt-4 font-semibold text-brand-dark">
                         Your cart is empty
                       </h3>
                     </div>
@@ -1335,7 +1353,7 @@ export default function Profile() {
                             key={item?.id || item?._id || index}
                             className="flex items-center gap-4 border border-[#1c4a70] rounded-xl p-3"
                           >
-                            <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#031e3d] shrink-0">
+                            <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 shrink-0">
                               {image ? (
                                 <img
                                   src={image}
@@ -1343,23 +1361,23 @@ export default function Profile() {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center text-[#6f8ba8]">
+                                <div className="w-full h-full flex items-center justify-center text-gray-400">
                                   <FiShoppingCart />
                                 </div>
                               )}
                             </div>
 
                             <div className="min-w-0 flex-1">
-                              <h3 className="font-semibold text-sm text-[#f5efe6] truncate">
+                              <h3 className="font-semibold text-sm text-brand-dark truncate">
                                 {getItemName(item)}
                               </h3>
 
-                              <p className="text-xs text-[#c1cddd] mt-1">
+                              <p className="text-xs text-gray-600 mt-1">
                                 Qty: {getItemQuantity(item)}
                               </p>
                             </div>
 
-                            <p className="font-bold text-sm text-[#f5efe6]">
+                            <p className="font-bold text-sm text-brand-dark">
                               {formatCurrency(
                                 getItemPrice(item) * getItemQuantity(item)
                               )}
@@ -1373,20 +1391,20 @@ export default function Profile() {
 
                 {/* Cart History */}
 
-                <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+                <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                   <div className="mb-7">
-                    <h2 className="text-xl font-bold text-[#f5efe6]">
+                    <h2 className="text-xl font-bold text-brand-dark">
                       Cart History
                     </h2>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Saved cart snapshots on this device.
                     </p>
                   </div>
 
                   {cartHistory.length === 0 ? (
-                    <div className="text-center py-10 text-[#a8bbcf]">
+                    <div className="text-center py-10 text-gray-500">
                       <FiClock size={34} className="mx-auto" />
 
                       <p className="mt-3 text-sm">No cart history yet.</p>
@@ -1399,11 +1417,11 @@ export default function Profile() {
                           className="flex items-center justify-between gap-4 border border-[#1c4a70] rounded-xl p-4"
                         >
                           <div>
-                            <p className="font-semibold text-sm text-[#f5efe6]">
+                            <p className="font-semibold text-sm text-brand-dark">
                               {snapshot.items?.length} products
                             </p>
 
-                            <p className="text-xs text-[#c1cddd] mt-1">
+                            <p className="text-xs text-gray-600 mt-1">
                               {new Date(snapshot.createdAt).toLocaleString()}
                             </p>
                           </div>
@@ -1427,15 +1445,15 @@ export default function Profile() {
             {/* PAYMENT METHODS */}
 
             {activeSection === "payments" && (
-              <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+              <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
                   <div>
-                    <h2 className="text-xl font-bold text-[#f5efe6]">
+                    <h2 className="text-xl font-bold text-brand-dark">
                       Payment Methods
                     </h2>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Manage your preferred payment methods.
                     </p>
                   </div>
@@ -1451,19 +1469,19 @@ export default function Profile() {
                 </div>
 
                 {showPaymentForm && (
-                  <div className="border border-[#1c4a70] rounded-2xl p-5 mb-6 bg-[#031e3d]">
+                  <div className="border border-[#1c4a70] rounded-2xl p-5 mb-6 bg-gray-100">
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#c1cddd] mb-2">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                           Payment Type
                         </label>
 
                         <select
                           value={paymentType}
                           onChange={(e) => setPaymentType(e.target.value)}
-                          className="w-full rounded-xl border border-white/[0.12] bg-[#031e3d]/80 text-[#f5efe6] px-4 py-3 text-sm outline-none transition-colors"
+                          className="w-full rounded-xl border border-gray-200 bg-white text-brand-dark px-4 py-3 text-sm outline-none transition-colors"
                         >
                           <option>Card</option>
                           <option>UPI</option>
@@ -1474,7 +1492,7 @@ export default function Profile() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#c1cddd] mb-2">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">
                           Label / Details
                         </label>
 
@@ -1482,7 +1500,7 @@ export default function Profile() {
                           value={paymentLabel}
                           onChange={(e) => setPaymentLabel(e.target.value)}
                           placeholder="e.g. Visa ending 4242"
-                          className="w-full rounded-xl border border-white/[0.12] bg-[#031e3d]/80 text-[#f5efe6] px-4 py-3 text-sm outline-none transition-colors"
+                          className="w-full rounded-xl border border-gray-200 bg-white text-brand-dark px-4 py-3 text-sm outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -1499,7 +1517,7 @@ export default function Profile() {
                       <button
                         type="button"
                         onClick={() => setShowPaymentForm(false)}
-                        className="px-4 py-2 rounded-lg border border-white/[0.12] text-sm font-semibold"
+                        className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold"
                       >
                         Cancel
                       </button>
@@ -1509,13 +1527,13 @@ export default function Profile() {
 
                 {paymentMethods.length === 0 ? (
                   <div className="text-center py-14">
-                    <FiCreditCard size={42} className="mx-auto text-[#6f8ba8]" />
+                    <FiCreditCard size={42} className="mx-auto text-gray-400" />
 
-                    <h3 className="mt-4 font-semibold text-[#f5efe6]">
+                    <h3 className="mt-4 font-semibold text-brand-dark">
                       No saved payment methods
                     </h3>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Add a payment method for quick access.
                     </p>
                   </div>
@@ -1531,11 +1549,11 @@ export default function Profile() {
                         </div>
 
                         <div className="flex-1">
-                          <p className="font-semibold text-sm text-[#f5efe6]">
+                          <p className="font-semibold text-sm text-brand-dark">
                             {method.type}
                           </p>
 
-                          <p className="text-xs text-[#c1cddd] mt-1">
+                          <p className="text-xs text-gray-600 mt-1">
                             {method.label}
                           </p>
                         </div>
@@ -1563,31 +1581,31 @@ export default function Profile() {
             {/* REVIEWS */}
 
             {activeSection === "reviews" && (
-              <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
+              <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
 
                 <div className="flex items-center justify-between mb-7">
                   <div>
-                    <h2 className="text-xl font-bold text-[#f5efe6]">
+                    <h2 className="text-xl font-bold text-brand-dark">
                       My Reviews
                     </h2>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Reviews and ratings you have submitted.
                     </p>
                   </div>
 
-                  <FiStar size={24} className="text-[#a8bbcf]" />
+                  <FiStar size={24} className="text-gray-500" />
                 </div>
 
                 {reviews.length === 0 ? (
                   <div className="text-center py-14">
-                    <FiStar size={42} className="mx-auto text-[#6f8ba8]" />
+                    <FiStar size={42} className="mx-auto text-gray-400" />
 
-                    <h3 className="mt-4 font-semibold text-[#f5efe6]">
+                    <h3 className="mt-4 font-semibold text-brand-dark">
                       No reviews yet
                     </h3>
 
-                    <p className="text-sm text-[#c1cddd] mt-1">
+                    <p className="text-sm text-gray-600 mt-1">
                       Your submitted reviews will appear here.
                     </p>
                   </div>
@@ -1601,7 +1619,7 @@ export default function Profile() {
                         <div className="flex items-start justify-between gap-4">
 
                           <div>
-                            <h3 className="font-semibold text-[#f5efe6]">
+                            <h3 className="font-semibold text-brand-dark">
                               {review.productName || review.name || "Product"}
                             </h3>
 
@@ -1613,21 +1631,21 @@ export default function Profile() {
                                   className={
                                     starIndex < Number(review.rating || 0)
                                       ? "fill-current text-yellow-500 text-yellow-500"
-                                      : "text-[#6f8ba8]"
+                                      : "text-gray-400"
                                   }
                                 />
                               ))}
                             </div>
                           </div>
 
-                          <span className="text-xs text-[#a8bbcf]">
+                          <span className="text-xs text-gray-500">
                             {review.createdAt
                               ? new Date(review.createdAt).toLocaleDateString()
                               : ""}
                           </span>
                         </div>
 
-                        <p className="text-sm text-[#d9c3a3] mt-4 leading-6">
+                        <p className="text-sm text-brand-primary mt-4 leading-6">
                           {review.comment}
                         </p>
                       </div>
@@ -1638,22 +1656,22 @@ export default function Profile() {
             )}
 
             {activeSection === "complaints" && (
-              <div className="rounded-[28px] border border-white/[0.09] bg-gradient-to-br from-[#0a365d] to-[#062747] p-5 shadow-[0_22px_60px_rgba(0,0,0,0.17)] sm:p-8">
-                <h2 className="text-xl font-bold text-white">My Complaints</h2>
-                <p className="mb-6 mt-1 text-sm text-[#c1cddd]">Your support requests and replies from the Orbit Buy team.</p>
+              <div className="rounded-[28px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+                <h2 className="text-xl font-bold text-brand-dark">My Complaints</h2>
+                <p className="mb-6 mt-1 text-sm text-gray-600">Your support requests and replies from the Orbit Buy team.</p>
                 {loadingComplaints ? <div className="h-24 animate-pulse rounded-2xl bg-white/[0.06]" /> : complaints.length === 0 ? (
-                  <div className="py-12 text-center text-sm text-[#a9bdd0]">You haven’t submitted any complaints yet.</div>
+                  <div className="py-12 text-center text-sm text-gray-500">You haven’t submitted any complaints yet.</div>
                 ) : <div className="space-y-4">
                   {complaints.map((complaint) => (
                     <article key={complaint.id} className="rounded-2xl border border-white/[0.1] p-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div><h3 className="font-semibold text-white">{complaint.subject || complaint.category}</h3><p className="mt-1 text-xs text-[#a9bdd0]">{complaint.category} · {new Date(complaint.createdAt).toLocaleString()}</p></div>
-                        <span className="rounded-full bg-[#d9c3a3]/10 px-3 py-1 text-xs font-semibold capitalize text-[#d9c3a3]">{complaint.status}</span>
+                        <div><h3 className="font-semibold text-brand-dark">{complaint.subject || complaint.category}</h3><p className="mt-1 text-xs text-gray-500">{complaint.category} · {new Date(complaint.createdAt).toLocaleString()}</p></div>
+                        <span className="rounded-full bg-[#d9c3a3]/10 px-3 py-1 text-xs font-semibold capitalize text-brand-primary">{complaint.status}</span>
                       </div>
-                      {complaint.orderId && <p className="mt-3 text-xs text-[#a9bdd0]">Order: {complaint.orderId}</p>}
+                      {complaint.orderId && <p className="mt-3 text-xs text-gray-500">Order: {complaint.orderId}</p>}
                       <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#dce6ef]">{complaint.message}</p>
-                      {!!complaint.attachments?.length && <div className="mt-3 flex flex-wrap gap-2">{complaint.attachments.map((file, i) => <a key={`${file.url}-${i}`} href={getImageUrl(file.url)} download={file.name} target="_blank" rel="noreferrer" className="text-xs text-[#d9c3a3] underline">Download {file.name}</a>)}</div>}
-                      {!!complaint.replies?.length && <div className="mt-5 space-y-3 border-l-2 border-[#d9c3a3]/50 pl-4">{complaint.replies.map((reply, i) => <div key={i}><p className="text-xs font-semibold text-[#d9c3a3]">Orbit Buy Support · {new Date(reply.repliedAt).toLocaleString()}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-white">{reply.message}</p></div>)}</div>}
+                      {!!complaint.attachments?.length && <div className="mt-3 flex flex-wrap gap-2">{complaint.attachments.map((file, i) => <a key={`${file.url}-${i}`} href={getImageUrl(file.url)} download={file.name} target="_blank" rel="noreferrer" className="text-xs text-brand-primary underline">Download {file.name}</a>)}</div>}
+                      {!!complaint.replies?.length && <div className="mt-5 space-y-3 border-l-2 border-[#d9c3a3]/50 pl-4">{complaint.replies.map((reply, i) => <div key={i}><p className="text-xs font-semibold text-brand-primary">Orbit Buy Support · {new Date(reply.repliedAt).toLocaleString()}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-brand-dark">{reply.message}</p></div>)}</div>}
                     </article>
                   ))}
                 </div>}

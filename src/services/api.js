@@ -160,6 +160,7 @@ async function request(
     method = "GET",
     body,
     isFormData = false,
+    responseType = "json",
     auth = true,
   } = {}
 ) {
@@ -254,7 +255,9 @@ async function request(
       "content-type"
     ) || "";
 
-  if (
+  if (responseType === "blob" && response.ok) {
+    data = await response.blob();
+  } else if (
     contentType.includes(
       "application/json"
     )
