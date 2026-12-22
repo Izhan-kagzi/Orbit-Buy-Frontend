@@ -18,6 +18,7 @@ import {
   FiClock,
   FiTool,
   FiInstagram,
+  FiImage,
 } from "react-icons/fi";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -36,6 +37,7 @@ const adminNavItems = [
   { to: "/admin/flash-sale", label: "Flash Sale", icon: FiZap },
   { to: "/admin/reels", label: "Instagram Reels", icon: FiInstagram },
   { to: "/admin/maintenance", label: "Maintenance", icon: FiTool },
+  { to: "/admin/hero", label: "Homepage Hero", icon: FiImage },
 ];
 
 const managerNavItems = [

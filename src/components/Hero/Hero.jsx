@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import {
@@ -16,8 +16,25 @@ import "swiper/css/navigation";
 import "swiper/css/effect-fade";
 
 import heroData from "./heroData";
+import api, { getImageUrl } from "../../services/api";
+
+const resolveHeroMedia = (media) =>
+  String(media || "").startsWith("/uploads/") ? getImageUrl(media) : media;
 
 const Hero = () => {
+  const [slides, setSlides] = useState(heroData);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/settings/hero")
+      .then((response) => {
+        if (active && Array.isArray(response?.slides) && response.slides.length) {
+          setSlides(response.slides);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
   /*
   ============================================================
   PLAY ACTIVE VIDEO
@@ -203,7 +220,7 @@ const Hero = () => {
         ========================================================
         */
 
-        loop={true}
+        loop={slides.length > 1}
 
         /*
         ========================================================
@@ -233,7 +250,7 @@ const Hero = () => {
         onSlideChangeTransitionStart={handleTransitionStart}
         onSlideChangeTransitionEnd={handleTransitionEnd}
       >
-        {heroData.map((slide, index) => (
+        {slides.map((slide, index) => (
           <SwiperSlide key={slide.id}>
             <div className="relative w-full h-full overflow-hidden">
 
@@ -241,7 +258,7 @@ const Hero = () => {
                   BACKGROUND MEDIA
               ===================================================== */}
 
-              {slide.type === "video" ? (
+                  {slide.type === "video" ? (
                 <video
                   className="
                     absolute
@@ -263,14 +280,11 @@ const Hero = () => {
                     handleVideoError(event, slide.media)
                   }
                 >
-                  <source
-                    src={slide.media}
-                    type="video/mp4"
-                  />
+                  <source src={resolveHeroMedia(slide.media)} />
                 </video>
               ) : (
                 <img
-                  src={slide.media}
+                  src={resolveHeroMedia(slide.media)}
                   alt={
                     slide.title ||
                     "Orbit Buy premium fashion collection"
