@@ -9,6 +9,7 @@ import {
   FiPlus,
   FiTrendingUp,
   FiTrendingDown,
+  FiDownload,
 } from "react-icons/fi";
 import {
   AreaChart,
@@ -22,6 +23,7 @@ import {
 
 import AdminLayout from "../../components/Admin/AdminLayout";
 import api from "../../services/api";
+import { useAuth } from "../../hooks/useAuth";
 
 const StatCard = ({ icon: Icon, label, value, accent }) => (
   <div className="rounded-3xl border border-gray-200 bg-white p-6 flex items-center gap-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
@@ -75,6 +77,7 @@ const priorityForStock = (stock) => {
 };
 
 const AdminDashboard = () => {
+  const { isAdmin } = useAuth();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState("weekly");
@@ -83,6 +86,8 @@ const AdminDashboard = () => {
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [activityLoading, setActivityLoading] = useState(true);
+  const [salesPdfLoading, setSalesPdfLoading] = useState(false);
+  const [salesPdfError, setSalesPdfError] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -114,6 +119,26 @@ const AdminDashboard = () => {
       .catch(() => setSales(null))
       .finally(() => setSalesLoading(false));
   }, [period]);
+
+  const downloadSalesPdf = async () => {
+    setSalesPdfLoading(true);
+    setSalesPdfError("");
+    try {
+      const pdf = await api.get(`/orders/admin/sales/${period}/pdf`, { responseType: "blob" });
+      const url = URL.createObjectURL(pdf);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `sales-statistic-${period}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setSalesPdfError(error.message || "Unable to download the sales PDF.");
+    } finally {
+      setSalesPdfLoading(false);
+    }
+  };
 
   const recentTransactions = useMemo(
     () => orders.filter((order) => order.status !== "Cancelled").slice(0, 6),
@@ -197,7 +222,7 @@ const AdminDashboard = () => {
           <StatCard icon={FiShoppingBag} label="Total Orders" value={stats.totalOrders} accent="#6B563D" />
           <StatCard icon={FiUsers} label="Registered Users" value={stats.totalUsers} accent="#031E3D" />
           <StatCard icon={FiDollarSign} label="Total Revenue" value={formatMoney(stats.totalRevenue)} accent="#09335A" />
-          <StatCard icon={FiAlertTriangle} label="Limited Stock (≤5)" value={stats.lowStockProducts} accent="#B45309" />
+          <StatCard icon={FiAlertTriangle} label="Limited Stock ( ≤5 )" value={stats.lowStockProducts} accent="#B45309" />
           <StatCard icon={FiAlertTriangle} label="Out of Stock" value={stats.outOfStockProducts} accent="#B91C1C" />
         </div>
       )}
@@ -209,22 +234,37 @@ const AdminDashboard = () => {
             <p className="mt-1 text-sm text-gray-500">Revenue trend for your store</p>
           </div>
 
-          <div className="flex rounded-full bg-gray-100 p-1">
-            {PERIODS.map((p) => (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex rounded-full bg-gray-100 p-1">
+              {PERIODS.map((p) => (
+                <button
+                  key={p.value}
+                  onClick={() => setPeriod(p.value)}
+                  className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                    period === p.value
+                      ? "bg-brand-primary text-white"
+                      : "text-gray-500 hover:text-brand-primary"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            {isAdmin && (
               <button
-                key={p.value}
-                onClick={() => setPeriod(p.value)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
-                  period === p.value
-                    ? "bg-brand-primary text-white"
-                    : "text-gray-500 hover:text-brand-primary"
-                }`}
+                type="button"
+                onClick={downloadSalesPdf}
+                disabled={salesLoading || salesPdfLoading}
+                className="inline-flex items-center gap-2 rounded-full border border-brand-primary bg-white px-4 py-2 text-sm font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {p.label}
+                <FiDownload />
+                {salesPdfLoading ? "Preparing PDF…" : `Download ${period} PDF`}
               </button>
-            ))}
+            )}
           </div>
         </div>
+
+        {salesPdfError && <p role="alert" className="mb-4 text-sm text-red-600">{salesPdfError}</p>}
 
         {salesLoading ? (
           <div className="flex justify-center py-20">
