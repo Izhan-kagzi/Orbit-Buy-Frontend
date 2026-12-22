@@ -128,6 +128,25 @@ const AdminProductForm = () => {
 
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
+  const [brandOptions, setBrandOptions] = useState(BRAND_OPTIONS);
+  const [categoryOptions, setCategoryOptions] = useState(["Men", "Women"]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([api.get("/products/brands"), api.get("/products/categories")])
+      .then(([brandsResult, categoriesResult]) => {
+        if (!active) return;
+        if (brandsResult.status === "fulfilled") {
+          const savedBrands = brandsResult.value?.brands || [];
+          setBrandOptions([...new Set([...BRAND_OPTIONS, ...savedBrands])]);
+        }
+        if (categoriesResult.status === "fulfilled") {
+          const savedCategories = categoriesResult.value?.categories || [];
+          setCategoryOptions([...new Set(["Men", "Women", ...savedCategories])]);
+        }
+      });
+    return () => { active = false; };
+  }, []);
 
   /*
    * Clean up object URLs when component unmounts.
@@ -805,14 +824,15 @@ const AdminProductForm = () => {
               <input
                 type="text"
                 list="brand-options"
+                required
                 value={form.brand}
                 onChange={handleChange("brand")}
-                placeholder="Select or type a brand"
+                placeholder="Choose or add a brand"
                 className="w-full border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-brand-primary"
               />
 
               <datalist id="brand-options">
-                {BRAND_OPTIONS.map((brand) => (
+                {brandOptions.map((brand) => (
                   <option key={brand} value={brand} />
                 ))}
               </datalist>
@@ -823,14 +843,21 @@ const AdminProductForm = () => {
                 Category
               </label>
 
-              <select
+              <input
+                type="text"
+                list="category-options"
+                required
                 value={form.category}
                 onChange={handleChange("category")}
+                placeholder="Choose or add a category"
                 className="w-full border border-gray-200 rounded-xl p-3 focus:outline-none focus:border-brand-primary bg-white"
-              >
-                <option value="Men">Men</option>
-                <option value="Women">Women</option>
-              </select>
+              />
+              <datalist id="category-options">
+                {categoryOptions.map((category) => (
+                  <option key={category} value={category} />
+                ))}
+              </datalist>
+              <p className="mt-2 text-xs text-gray-500">Type a new category or select one already used by a product.</p>
             </div>
           </div>
 
