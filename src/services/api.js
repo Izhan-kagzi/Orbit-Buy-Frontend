@@ -340,6 +340,10 @@ async function request(
   // SUCCESS
   // ----------------------------------------------------------
 
+  if (responseType === "blob") {
+    return data;
+  }
+
   if (
     data &&
     typeof data === "object" &&
