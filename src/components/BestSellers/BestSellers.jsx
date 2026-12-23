@@ -19,6 +19,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 
 import BestSellerCard from "./BestSellerCard";
+import ProductGridSkeleton from "../Skeleton/ProductGridSkeleton";
 import api, { getImageUrl } from "../../services/api";
 
 const BestSellers = () => {
@@ -26,6 +27,7 @@ const BestSellers = () => {
 
   const [activeCategory, setActiveCategory] = useState("All");
   const [bestSellerData, setBestSellerData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // ============================================================
   // FETCH BEST SELLERS
@@ -44,6 +46,9 @@ const BestSellers = () => {
       })
       .catch(() => {
         setBestSellerData([]);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
@@ -234,7 +239,11 @@ const BestSellers = () => {
             PRODUCTS SLIDER
         ====================================================== */}
 
-        {filteredProducts.length > 0 ? (
+        {loading ? (
+          <div className="mt-16" role="status" aria-label="Loading best sellers" aria-busy="true">
+            <ProductGridSkeleton count={4} columns="sm:grid-cols-2 lg:grid-cols-4" />
+          </div>
+        ) : filteredProducts.length > 0 ? (
 
           <div className="mt-16">
 

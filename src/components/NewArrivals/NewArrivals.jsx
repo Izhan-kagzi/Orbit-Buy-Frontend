@@ -18,6 +18,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 
 import ProductCard from "./ProductCard";
+import ProductGridSkeleton from "../Skeleton/ProductGridSkeleton";
 import api, { getImageUrl } from "../../services/api";
 
 const NewArrivals = () => {
@@ -25,6 +26,7 @@ const NewArrivals = () => {
 
   const [activeCategory, setActiveCategory] = useState("All");
   const [productsData, setProductsData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // ============================================================
   // FETCH NEW ARRIVALS
@@ -51,6 +53,8 @@ const NewArrivals = () => {
       } catch (error) {
         console.error("New Arrivals loading error:", error);
         if (mounted) setProductsData([]);
+      } finally {
+        if (mounted) setLoading(false);
       }
     };
 
@@ -247,7 +251,11 @@ const NewArrivals = () => {
             PRODUCTS SLIDER
         ====================================================== */}
 
-        {filteredProducts.length > 0 ? (
+        {loading ? (
+          <div className="mt-16" role="status" aria-label="Loading new arrivals" aria-busy="true">
+            <ProductGridSkeleton count={4} columns="sm:grid-cols-2 lg:grid-cols-4" />
+          </div>
+        ) : filteredProducts.length > 0 ? (
 
           <div className="mt-16">
 
