@@ -26,14 +26,28 @@ const Hero = () => {
 
   useEffect(() => {
     let active = true;
-    api.get("/settings/hero")
-      .then((response) => {
-        if (active && Array.isArray(response?.slides) && response.slides.length) {
-          setSlides(response.slides);
-        }
-      })
-      .catch(() => {});
-    return () => { active = false; };
+    const loadHeroSettings = () => {
+      api.get("/settings/hero", { cache: "no-store" })
+        .then((response) => {
+          if (active && Array.isArray(response?.slides) && response.slides.length) {
+            setSlides(response.slides);
+          }
+        })
+        .catch(() => {});
+    };
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") loadHeroSettings();
+    };
+
+    loadHeroSettings();
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, []);
   /*
   ============================================================
@@ -169,6 +183,7 @@ const Hero = () => {
       "
     >
       <Swiper
+        key={slides.map((slide) => `${slide.id}:${slide.media}`).join("|")}
         modules={[
           Autoplay,
           Pagination,

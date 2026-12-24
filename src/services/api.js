@@ -162,6 +162,7 @@ async function request(
     isFormData = false,
     responseType = "json",
     auth = true,
+    cache,
   } = {}
 ) {
   const headers = {};
@@ -226,6 +227,7 @@ async function request(
     response = await fetch(url, {
       method,
       headers,
+      cache,
       body: isFormData
         ? body
         : body !== undefined
