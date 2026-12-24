@@ -246,7 +246,7 @@ const ProductCard = ({ product }) => {
           className="
             cursor-pointer
             w-full
-            h-96
+            h-80
             overflow-hidden
           "
           role="button"
@@ -349,13 +349,14 @@ const ProductCard = ({ product }) => {
           PRODUCT INFORMATION
       ========================================================= */}
 
-      <div className="p-5">
+      <div className="p-4">
         {/* Product name */}
         <h2
           onClick={openProduct}
           className="
-            text-xl
+            text-base
             font-semibold
+            leading-snug
             cursor-pointer
             hover:text-brand-primary
             transition
@@ -366,14 +367,14 @@ const ProductCard = ({ product }) => {
 
         {/* Brand */}
         {product.brand && (
-          <p className="text-gray-500 mt-2">
+          <p className="text-sm text-gray-500 mt-1.5">
             {product.brand}
           </p>
         )}
 
         {/* Price */}
-        <div className="flex items-center gap-3 mt-4">
-          <span className="text-2xl font-bold text-brand-primary">
+        <div className="flex items-center gap-2 mt-3">
+          <span className="text-xl font-bold text-brand-primary">
             ₹{price.toLocaleString("en-IN")}
           </span>
 
@@ -388,7 +389,7 @@ const ProductCard = ({ product }) => {
             ACTION BUTTONS
         ======================================================= */}
 
-        <div className="mt-6 flex gap-3">
+        <div className="mt-4 flex gap-2">
           {/* Add to cart */}
           <button
             type="button"
@@ -400,7 +401,7 @@ const ProductCard = ({ product }) => {
               items-center
               justify-center
               gap-2
-              py-3
+              py-2.5
               rounded-lg
               font-semibold
               transition
@@ -434,7 +435,7 @@ const ProductCard = ({ product }) => {
             className={`
               flex-1
               border
-              py-3
+              py-2.5
               rounded-lg
               font-semibold
               transition
