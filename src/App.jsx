@@ -188,6 +188,7 @@ const Profile = lazy(
 const Orders = lazy(
   () => import("./pages/Orders")
 );
+const Returns = lazy(() => import("./pages/Returns"));
 
 /* ============================================================
    ADMIN
@@ -220,6 +221,7 @@ const AdminManagers = lazy(
 const AdminCancellations = lazy(
   () => import("./pages/admin/AdminCancellations")
 );
+const AdminReturns = lazy(() => import("./pages/admin/AdminReturns"));
 
 const AdminFlashSale = lazy(
   () => import("./pages/admin/AdminFlashSale")
@@ -606,6 +608,8 @@ function App() {
                   element={<Orders />}
                 />
 
+                <Route path="/returns" element={<Returns />} />
+
                 {/* ==================================================
                     ADMIN / STAFF
                 ================================================== */}
@@ -689,6 +693,11 @@ function App() {
                       <AdminCancellations />
                     </StaffRoute>
                   }
+                />
+
+                <Route
+                  path="/admin/returns"
+                  element={<StaffRoute><AdminReturns /></StaffRoute>}
                 />
 
                 {/* ==================================================

@@ -243,6 +243,12 @@ const aboutMenu = [
   },
 ];
 
+const othersMenu = [
+  { name: "Returns", path: "/returns", icon: FiPackage, desc: "Request a return within 7 days of delivery" },
+  { name: "Customer Care", path: "/customer-care", icon: FiHeadphones, desc: "Get help with an order" },
+  { name: "FAQs", path: "/faqs", icon: FiHelpCircle, desc: "Common questions answered" },
+];
+
 /* ============================================================
    DESKTOP DROPDOWN
 ============================================================ */
@@ -919,6 +925,8 @@ const Navbar = () => {
                 items={aboutMenu}
               />
 
+              <DesktopDropdown label="Others" items={othersMenu} />
+
               {/* REVIEWS */}
               
               <a
@@ -1512,6 +1520,8 @@ const Navbar = () => {
                   items={aboutMenu}
                   onNavigate={closeMenu}
                 />
+
+                <MobileDropdown label="Others" items={othersMenu} onNavigate={closeMenu} />
 
                 {/* REVIEWS */}
 
