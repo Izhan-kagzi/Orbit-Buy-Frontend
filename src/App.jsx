@@ -188,6 +188,9 @@ const Profile = lazy(
 const Orders = lazy(
   () => import("./pages/Orders")
 );
+const OrderTracking = lazy(
+  () => import("./pages/OrderTracking")
+);
 const Returns = lazy(() => import("./pages/Returns"));
 
 /* ============================================================
@@ -606,6 +609,11 @@ function App() {
                 <Route
                   path="/orders"
                   element={<Orders />}
+                />
+
+                <Route
+                  path="/orders/:orderId/track"
+                  element={<OrderTracking />}
                 />
 
                 <Route path="/returns" element={<Returns />} />

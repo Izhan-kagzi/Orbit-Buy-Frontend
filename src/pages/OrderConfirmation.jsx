@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   FiCheckCircle,
-  FiPackage,
   FiTruck,
   FiCopy,
   FiShoppingBag,
@@ -12,6 +11,7 @@ import {
 import toast from "react-hot-toast";
 
 import api, { getImageUrl } from "../services/api";
+import OrderProgress from "../components/Orders/OrderProgress";
 
 const OrderConfirmation = () => {
   const { orderId } = useParams();
@@ -110,29 +110,8 @@ const OrderConfirmation = () => {
 
           <div className="p-8 pt-6">
 
-            {/* Status timeline */}
-            <div className="flex items-center justify-between mb-10 mt-4">
-              {[
-                { icon: FiCheckCircle, label: "Confirmed", done: true },
-                { icon: FiPackage, label: "Processing", done: false },
-                { icon: FiTruck, label: "Shipped", done: false },
-              ].map((step, i, arr) => (
-                <div key={step.label} className="flex items-center flex-1 last:flex-none">
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-11 h-11 rounded-full flex items-center justify-center ${
-                        step.done ? "bg-brand-primary text-white" : "bg-gray-100 text-gray-400"
-                      }`}
-                    >
-                      <step.icon size={18} />
-                    </div>
-                    <span className="text-xs mt-2 text-gray-500">{step.label}</span>
-                  </div>
-                  {i < arr.length - 1 && (
-                    <div className={`h-0.5 flex-1 mx-2 ${step.done ? "bg-brand-primary" : "bg-gray-200"}`} />
-                  )}
-                </div>
-              ))}
+            <div className="mt-4 mb-8">
+              <OrderProgress order={order} compact />
             </div>
 
             {/* Order details */}
@@ -184,10 +163,16 @@ const OrderConfirmation = () => {
             </div>
 
             {/* Actions */}
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Link
+                to={`/orders/${encodeURIComponent(order.id)}/track`}
+                className="flex items-center justify-center gap-2 rounded-full bg-brand-primary py-4 font-semibold text-white hover:bg-brand-brown transition"
+              >
+                <FiTruck /> Track this order
+              </Link>
               <Link
                 to="/orders"
-                className="flex items-center justify-center gap-2 rounded-full bg-brand-primary py-4 font-semibold text-white hover:bg-brand-brown transition"
+                className="flex items-center justify-center gap-2 rounded-full border-2 border-gray-200 py-4 font-semibold hover:border-brand-primary hover:text-brand-primary transition"
               >
                 <FiShoppingBag />
                 View My Orders

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FiPackage, FiChevronDown, FiChevronUp, FiXCircle } from "react-icons/fi";
 import toast from "react-hot-toast";
 
@@ -175,6 +175,12 @@ const Orders = () => {
 
                 {isOpen && (
                   <div className="border-t border-gray-100 p-6 bg-gray-50">
+                    <Link
+                      to={`/orders/${encodeURIComponent(order.id)}/track`}
+                      className="mb-5 inline-flex items-center gap-2 rounded-full bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-brown transition"
+                    >
+                      <FiPackage /> Track delivery
+                    </Link>
                     <div className="space-y-4">
                       {order.items?.map((item) => (
                         <div
