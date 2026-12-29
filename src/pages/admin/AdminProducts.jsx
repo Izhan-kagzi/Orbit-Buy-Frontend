@@ -164,6 +164,9 @@ const AdminProducts = () => {
                             <p className="text-gray-400 text-sm">
                               {product.brand}
                             </p>
+                            {product.lastActionByRole && <span className={`mt-1 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${product.lastAction === "added" ? "bg-emerald-50 text-emerald-700" : "bg-sky-50 text-sky-700"}`}>
+                              {product.lastAction === "added" ? "Added" : "Edited"} by {product.lastActionByName || product.lastActionByRole} ({product.lastActionByRole})
+                            </span>}
                           </div>
                         </div>
                       </td>

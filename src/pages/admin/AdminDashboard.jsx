@@ -86,6 +86,7 @@ const AdminDashboard = () => {
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [activityLoading, setActivityLoading] = useState(true);
+  const [staffActivity, setStaffActivity] = useState([]);
   const [salesPdfLoading, setSalesPdfLoading] = useState(false);
   const [salesPdfError, setSalesPdfError] = useState("");
 
@@ -104,12 +105,24 @@ const AdminDashboard = () => {
         setStats(null);
         setOrders([]);
         setProducts([]);
+        setStaffActivity([]);
       })
       .finally(() => {
         setLoading(false);
         setActivityLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    if (!isAdmin) {
+      setActivityLoading(false);
+      return;
+    }
+    api.get("/users/activity?limit=25")
+      .then((res) => setStaffActivity(res.activity || []))
+      .catch(() => setStaffActivity([]))
+      .finally(() => setActivityLoading(false));
+  }, [isAdmin]);
 
   useEffect(() => {
     setSalesLoading(true);
@@ -313,6 +326,18 @@ const AdminDashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[0.8fr_1.2fr]">
+        <section className="rounded-3xl border border-gray-200 bg-white p-6 lg:p-8 xl:col-span-2">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div><h2 className="font-serif text-2xl text-brand-dark">Manager Activity</h2><p className="mt-1 text-sm text-gray-500">Staff sign ins, product changes, and customer status updates</p></div>
+            {isAdmin && <Link to="/admin/managers" className="text-sm font-semibold text-brand-primary hover:underline">Manage staff</Link>}
+          </div>
+          {activityLoading ? <div className="py-8 text-center text-sm text-gray-400">Loading activity…</div> : staffActivity.length === 0 ? <div className="py-8 text-center text-sm text-gray-500">No staff activity recorded yet.</div> : <div className="max-h-80 divide-y divide-gray-100 overflow-y-auto rounded-2xl border border-gray-100">
+            {staffActivity.map((entry) => <div key={entry.id} className="flex items-start justify-between gap-4 px-4 py-3">
+              <div className="min-w-0"><p className="font-semibold text-gray-800">{entry.action || entry.type}</p><p className="mt-0.5 text-xs capitalize text-gray-400">{entry.actorName} · {entry.actorRole}</p></div>
+              <time className="shrink-0 text-xs text-gray-400">{formatDateTime(entry.createdAt)}</time>
+            </div>)}
+          </div>}
+        </section>
         {/* Recent Transactions */}
         <section className="rounded-3xl border border-gray-200 bg-white p-6 lg:p-8">
           <div className="mb-8">
