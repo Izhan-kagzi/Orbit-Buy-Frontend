@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
-import { FiChevronRight, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiBell, FiChevronRight, FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
+import toast from "react-hot-toast";
 
 import { useCart } from "../context/CartContext";
 import { getImageUrl } from "../services/api";
+import { enableOrderNotifications, notificationsSupported } from "../utils/pushNotifications";
 
 const TAX_RATE = 0.05;
 const FREE_SHIPPING_THRESHOLD = 999;
@@ -20,6 +22,13 @@ const Cart = () => {
   const shipping = cartTotal > FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_CHARGE;
   const tax = cartTotal * TAX_RATE;
   const total = cartTotal + shipping + tax;
+
+  const enableCartReminders = async () => {
+    const permission = await enableOrderNotifications();
+    if (permission === "granted") toast.success("Cart reminders are enabled on this device.");
+    else if (permission === "unsupported") toast.error("Browser notifications are not supported here.");
+    else toast("Allow notifications in your browser to receive cart reminders.");
+  };
 
   return (
     <>
@@ -139,6 +148,15 @@ const Cart = () => {
                   <p className="text-center text-sm text-gray-400 mt-5">
                     You can apply a coupon code at checkout.
                   </p>
+                  {notificationsSupported() && Notification.permission !== "granted" && (
+                    <button
+                      type="button"
+                      onClick={enableCartReminders}
+                      className="w-full mt-4 flex items-center justify-center gap-2 rounded-full border border-brand-tan px-4 py-3 text-sm font-semibold text-brand-dark hover:bg-gray-50 transition"
+                    >
+                      <FiBell /> Remind me about this cart
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
