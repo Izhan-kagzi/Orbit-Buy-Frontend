@@ -282,13 +282,12 @@ const DesktopDropdown = ({ label, items }) => (
     {/* MEGA MENU */}
     <div
       className="
-        absolute
+        fixed
         left-1/2
         -translate-x-1/2
-        top-full
+        top-[4.7rem]
         pt-4
-        w-[760px]
-        xl:w-[900px]
+        w-[min(900px,calc(100vw-2rem))]
         opacity-0
         invisible
         group-hover:opacity-100
