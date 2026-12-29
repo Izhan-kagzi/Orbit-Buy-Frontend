@@ -927,6 +927,7 @@ const Navbar = () => {
 
               <DesktopDropdown label="Others" items={othersMenu} />
 
+
               {/* REVIEWS */}
               
               <a
@@ -1522,6 +1523,7 @@ const Navbar = () => {
                 />
 
                 <MobileDropdown label="Others" items={othersMenu} onNavigate={closeMenu} />
+
 
                 {/* REVIEWS */}
 
