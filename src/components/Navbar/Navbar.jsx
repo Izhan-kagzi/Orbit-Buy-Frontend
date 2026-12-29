@@ -217,18 +217,6 @@ const aboutMenu = [
     icon: FiPhoneCall,
     desc: "Get in touch with us",
   },
-   {
-    name: "Customer Care",
-    path: "/customer-care",
-    icon: FiHeadphones,
-    desc: "Have a Complain",
-  },
-  {
-    name: "FAQs",
-    path: "/faqs",
-    icon: FiHelpCircle,
-    desc: "Common questions answered",
-  },
   {
     name: "Privacy Policy",
     path: "/privacy-policy",

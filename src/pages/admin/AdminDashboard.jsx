@@ -87,6 +87,8 @@ const AdminDashboard = () => {
   const [products, setProducts] = useState([]);
   const [activityLoading, setActivityLoading] = useState(true);
   const [staffActivity, setStaffActivity] = useState([]);
+  const [securityEvents, setSecurityEvents] = useState([]);
+  const [securityLoading, setSecurityLoading] = useState(true);
   const [salesPdfLoading, setSalesPdfLoading] = useState(false);
   const [salesPdfError, setSalesPdfError] = useState("");
 
@@ -122,6 +124,17 @@ const AdminDashboard = () => {
       .then((res) => setStaffActivity(res.activity || []))
       .catch(() => setStaffActivity([]))
       .finally(() => setActivityLoading(false));
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) {
+      setSecurityLoading(false);
+      return;
+    }
+    api.get("/users/security-history?limit=100")
+      .then((res) => setSecurityEvents(res.events || []))
+      .catch(() => setSecurityEvents([]))
+      .finally(() => setSecurityLoading(false));
   }, [isAdmin]);
 
   useEffect(() => {
@@ -326,6 +339,18 @@ const AdminDashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[0.8fr_1.2fr]">
+        {isAdmin && <section className="rounded-3xl border border-gray-200 bg-white p-6 lg:p-8 xl:col-span-2">
+          <div className="mb-5"><h2 className="font-serif text-2xl text-brand-dark">Security History</h2><p className="mt-1 text-sm text-gray-500">Failed login attempts and staff sign-ins that differ from their previous IP or browser.</p></div>
+          {securityLoading ? <div className="py-8 text-center text-sm text-gray-400">Loading security history…</div> : securityEvents.length === 0 ? <div className="py-8 text-center text-sm text-gray-500">No security events recorded yet.</div> : <div className="max-h-96 overflow-y-auto rounded-2xl border border-gray-100">
+            {securityEvents.map((event) => {
+              const failed = event.type === "login_failed";
+              return <div key={event.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 last:border-0">
+                <div className="flex min-w-0 items-center gap-3"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ${failed ? "bg-red-100 text-red-700" : event.unusual ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-700"}`}>{failed ? "Failed login" : event.unusual ? "Unusual sign-in" : "Staff sign-in"}</span><div className="min-w-0"><p className="truncate text-sm font-semibold text-gray-800">{event.userName || event.email || "Unknown account"}{event.role && event.role !== "unknown" ? ` · ${event.role}` : ""}</p><p className="truncate text-xs text-gray-500">{event.reason || "Successful staff authentication"} · {event.ip || "IP unavailable"}</p></div></div>
+                <time className="text-xs text-gray-400">{formatDateTime(event.createdAt)}</time>
+              </div>;
+            })}
+          </div>}
+        </section>}
         <section className="rounded-3xl border border-gray-200 bg-white p-6 lg:p-8 xl:col-span-2">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div><h2 className="font-serif text-2xl text-brand-dark">Manager Activity</h2><p className="mt-1 text-sm text-gray-500">Staff sign ins, product changes, and customer status updates</p></div>

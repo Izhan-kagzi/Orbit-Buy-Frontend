@@ -67,7 +67,7 @@ const relativeTime = (date) => {
   return `${days} day${days !== 1 ? "s" : ""} ago`;
 };
 
-const buildNotifications = ({ orders = [], cancellations = [], managers = [] }) => {
+const buildNotifications = ({ orders = [], cancellations = [], managers = [], securityEvents = [] }) => {
   const items = [];
 
   orders.slice(0, 8).forEach((order) => {
@@ -113,6 +113,17 @@ const buildNotifications = ({ orders = [], cancellations = [], managers = [] }) 
       });
     });
 
+  securityEvents.filter((event) => event.unusual).slice(0, 5).forEach((event) => {
+    items.push({
+      id: `security-${event.id}`,
+      icon: FiAlertCircle,
+      tone: "text-red-300 bg-red-400/10",
+      title: "Unusual staff sign-in",
+      description: `${event.userName || event.email} · ${event.ip || "IP unavailable"}`,
+      date: event.createdAt,
+    });
+  });
+
   return items
     .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
     .slice(0, 5);
@@ -140,8 +151,9 @@ const AdminLayout = ({ children }) => {
       ];
 
       if (isAdmin) requests.push(api.get("/users/managers"));
+      if (isAdmin) requests.push(api.get("/users/security-history?limit=50"));
 
-      const [ordersRes, cancellationsRes, managersRes] = await Promise.all(
+      const [ordersRes, cancellationsRes, managersRes, securityRes] = await Promise.all(
         requests
       );
 
@@ -150,6 +162,7 @@ const AdminLayout = ({ children }) => {
           orders: ordersRes?.orders || [],
           cancellations: cancellationsRes?.orders || [],
           managers: managersRes?.managers || [],
+          securityEvents: securityRes?.events || [],
         })
       );
     } catch {
