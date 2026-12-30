@@ -1,12 +1,74 @@
-import { Suspense, lazy } from "react";
+import { Component, Suspense, lazy } from "react";
+
+const CHUNK_REFRESH_KEY = "orbitbuy:chunk-refresh";
+const CHUNK_REFRESH_PARAM = "__chunk_reload";
+
+const clearChunkRefreshFlag = () => {
+  try {
+    window.sessionStorage.removeItem(CHUNK_REFRESH_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+};
+
+const reloadWithFreshDocument = () => {
+  const url = new URL(window.location.href);
+  url.searchParams.set(CHUNK_REFRESH_PARAM, String(Date.now()));
+  window.location.replace(url.toString());
+};
+
+// The query parameter forces the browser/CDN to request a fresh SPA document.
+// Remove it from the visible URL once this document has started loading.
+if (typeof window !== "undefined") {
+  try {
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has(CHUNK_REFRESH_PARAM)) {
+      currentUrl.searchParams.delete(CHUNK_REFRESH_PARAM);
+      window.history.replaceState(window.history.state, "", currentUrl.toString());
+    }
+  } catch {
+    // The app can still load if URL/history APIs are unavailable.
+  }
+}
+
+class RouteLoadBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div role="alert" className="mx-auto my-16 max-w-xl rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+          <h2 className="font-serif text-2xl text-brand-dark">This page update didn’t load</h2>
+          <p className="mt-2 text-sm leading-6 text-gray-600">
+            Refresh the page to load the latest version of Orbit Buy.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              clearChunkRefreshFlag();
+              reloadWithFreshDocument();
+            }}
+            className="mt-5 rounded-full bg-brand-primary px-6 py-2.5 font-semibold text-white transition hover:bg-brand-brown"
+          >
+            Refresh page
+          </button>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 const lazyWithRetry = (importer) => {
   return lazy(async () => {
-    const refreshKey = "orbitbuy:chunk-refresh";
-
     const getRefreshFlag = () => {
       try {
-        return window.sessionStorage.getItem(refreshKey) === "1";
+        return window.sessionStorage.getItem(CHUNK_REFRESH_KEY) === "1";
       } catch {
         return false;
       }
@@ -14,15 +76,7 @@ const lazyWithRetry = (importer) => {
 
     const setRefreshFlag = () => {
       try {
-        window.sessionStorage.setItem(refreshKey, "1");
-      } catch {
-        // ignore storage failures
-      }
-    };
-
-    const clearRefreshFlag = () => {
-      try {
-        window.sessionStorage.removeItem(refreshKey);
+        window.sessionStorage.setItem(CHUNK_REFRESH_KEY, "1");
       } catch {
         // ignore storage failures
       }
@@ -30,7 +84,7 @@ const lazyWithRetry = (importer) => {
 
     try {
       const module = await importer();
-      clearRefreshFlag();
+      clearChunkRefreshFlag();
       return module;
     } catch (error) {
       const message = String(error?.message || error || "");
@@ -46,7 +100,7 @@ const lazyWithRetry = (importer) => {
       // Refresh once to pull the latest index.html and chunk manifest.
       if (isChunkLoadError && !hasRefreshed && typeof window !== "undefined") {
         setRefreshFlag();
-        window.location.reload();
+        reloadWithFreshDocument();
         return new Promise(() => {});
       }
 
@@ -400,8 +454,9 @@ function App() {
               ease: "easeInOut",
             }}
           >
-            <Suspense fallback={<RouteLoader />}>
-              <Routes location={location}>
+            <RouteLoadBoundary>
+              <Suspense fallback={<RouteLoader />}>
+                <Routes location={location}>
 
                 {/* ==================================================
                     HOME
@@ -1012,8 +1067,9 @@ function App() {
   }
 />
 
-              </Routes>
-            </Suspense>
+                </Routes>
+              </Suspense>
+            </RouteLoadBoundary>
           </motion.div>
         </AnimatePresence>
       </main>
