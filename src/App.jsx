@@ -1,4 +1,59 @@
 import { Suspense, lazy } from "react";
+
+const lazyWithRetry = (importer) => {
+  return lazy(async () => {
+    const refreshKey = "orbitbuy:chunk-refresh";
+
+    const getRefreshFlag = () => {
+      try {
+        return window.sessionStorage.getItem(refreshKey) === "1";
+      } catch {
+        return false;
+      }
+    };
+
+    const setRefreshFlag = () => {
+      try {
+        window.sessionStorage.setItem(refreshKey, "1");
+      } catch {
+        // ignore storage failures
+      }
+    };
+
+    const clearRefreshFlag = () => {
+      try {
+        window.sessionStorage.removeItem(refreshKey);
+      } catch {
+        // ignore storage failures
+      }
+    };
+
+    try {
+      const module = await importer();
+      clearRefreshFlag();
+      return module;
+    } catch (error) {
+      const message = String(error?.message || error || "");
+      const isChunkLoadError =
+        message.includes("Failed to fetch dynamically imported module") ||
+        message.includes("Importing a module script failed") ||
+        message.includes("Loading chunk") ||
+        message.includes("ChunkLoadError");
+
+      const hasRefreshed = getRefreshFlag();
+
+      // After a new deployment, stale clients may request old hashed chunks.
+      // Refresh once to pull the latest index.html and chunk manifest.
+      if (isChunkLoadError && !hasRefreshed && typeof window !== "undefined") {
+        setRefreshFlag();
+        window.location.reload();
+        return new Promise(() => {});
+      }
+
+      throw error;
+    }
+  });
+};
 import {
   Routes,
   Route,
@@ -35,41 +90,41 @@ import { useMaintenanceStatus } from "./hooks/useMaintenance";
    CUSTOMER PAGES
 ============================================================ */
 
-const Login = lazy(() => import("./pages/Login"));
-const Register = lazy(() => import("./pages/Register"));
-const ForgotPassword = lazy(
+const Login = lazyWithRetry(() => import("./pages/Login"));
+const Register = lazyWithRetry(() => import("./pages/Register"));
+const ForgotPassword = lazyWithRetry(
   () => import("./pages/ForgotPassword")
 );
 
-const Contact = lazy(() => import("./pages/Contact"));
-const CustomerCare = lazy(() => import("./pages/CustomerCare"));
-const About = lazy(() => import("./pages/About"));
+const Contact = lazyWithRetry(() => import("./pages/Contact"));
+const CustomerCare = lazyWithRetry(() => import("./pages/CustomerCare"));
+const About = lazyWithRetry(() => import("./pages/About"));
 
-const PrivacyPolicy = lazy(
+const PrivacyPolicy = lazyWithRetry(
   () => import("./pages/PrivacyPolicy")
 );
 
-const TermsConditions = lazy(
+const TermsConditions = lazyWithRetry(
   () => import("./pages/TermsConditions")
 );
 
-const FAQs = lazy(() => import("./pages/FAQs"));
+const FAQs = lazyWithRetry(() => import("./pages/FAQs"));
 
-const Shop = lazy(() => import("./pages/Shop"));
+const Shop = lazyWithRetry(() => import("./pages/Shop"));
 
-const Compare = lazy(
+const Compare = lazyWithRetry(
   () => import("./pages/Compare")
 );
 
-const AiStylist = lazy(
+const AiStylist = lazyWithRetry(
   () => import("./pages/AiStylist")
 );
 
-const Search = lazy(
+const Search = lazyWithRetry(
   () => import("./pages/Search")
 );
 
-const ProductDetails = lazy(
+const ProductDetails = lazyWithRetry(
   () => import("./pages/ProductDetails")
 );
 
@@ -77,41 +132,41 @@ const ProductDetails = lazy(
    MEN
 ============================================================ */
 
-const MensShirts = lazy(
+const MensShirts = lazyWithRetry(
   () => import("./pages/MensShirt")
 );
 
-const MensTShirt = lazy(
+const MensTShirt = lazyWithRetry(
   () => import("./pages/MensTShirt")
 );
 
-const MensJeans = lazy(
+const MensJeans = lazyWithRetry(
   () => import("./pages/MensJeans")
 );
 
-const MensTrackPant = lazy(
+const MensTrackPant = lazyWithRetry(
   () => import("./pages/MensTrackPant")
 );
 
-const MensHoodies = lazy(
+const MensHoodies = lazyWithRetry(
   () => import("./pages/MensHoodies")
 );
 
-const MensJackets = lazy(
+const MensJackets = lazyWithRetry(
   () => import("./pages/MensJackets")
 );
 
 /* NEW MEN CATEGORIES */
 
-const MensFormals = lazy(
+const MensFormals = lazyWithRetry(
   () => import("./pages/MensFormals")
 );
 
-const MensSweatshirts = lazy(
+const MensSweatshirts = lazyWithRetry(
   () => import("./pages/MensSweatshirts")
 );
 
-const MensShackets = lazy(
+const MensShackets = lazyWithRetry(
   () => import("./pages/MensShackets")
 );
 
@@ -119,35 +174,35 @@ const MensShackets = lazy(
    WOMEN
 ============================================================ */
 
-const WomenDresses = lazy(
+const WomenDresses = lazyWithRetry(
   () => import("./pages/WomenDresses")
 );
 
-const WomenPartyWear = lazy(
+const WomenPartyWear = lazyWithRetry(
   () => import("./pages/WomenPartyWear")
 );
 
-const WomenJeans = lazy(
+const WomenJeans = lazyWithRetry(
   () => import("./pages/WomensJeans")
 );
 
-const WomenCordSet = lazy(
+const WomenCordSet = lazyWithRetry(
   () => import("./pages/WomenCordSet")
 );
 
-const WomenFormals = lazy(
+const WomenFormals = lazyWithRetry(
   () => import("./pages/WomenFormals")
 );
 
-const WomenShirts = lazy(
+const WomenShirts = lazyWithRetry(
   () => import("./pages/WomenShirts")
 );
 
-const WomenSkirts = lazy(
+const WomenSkirts = lazyWithRetry(
   () => import("./pages/WomenSkirts")
 );
 
-const WomenJumpsuits = lazy(
+const WomenJumpsuits = lazyWithRetry(
   () => import("./pages/WomenJumpsuits")
 );
 
@@ -155,7 +210,7 @@ const WomenJumpsuits = lazy(
 
 
 
-const WomenShrugs = lazy(
+const WomenShrugs = lazyWithRetry(
   () => import("./pages/WomenShrugs")
 );
 
@@ -165,86 +220,86 @@ const WomenShrugs = lazy(
    SHOPPING
 ============================================================ */
 
-const Cart = lazy(
+const Cart = lazyWithRetry(
   () => import("./pages/Cart")
 );
 
-const Wishlist = lazy(
+const Wishlist = lazyWithRetry(
   () => import("./pages/Wishlist")
 );
 
-const Checkout = lazy(
+const Checkout = lazyWithRetry(
   () => import("./pages/Checkout")
 );
 
-const OrderConfirmation = lazy(
+const OrderConfirmation = lazyWithRetry(
   () => import("./pages/OrderConfirmation")
 );
 
-const Profile = lazy(
+const Profile = lazyWithRetry(
   () => import("./pages/Profile")
 );
 
-const Orders = lazy(
+const Orders = lazyWithRetry(
   () => import("./pages/Orders")
 );
-const OrderTracking = lazy(
+const OrderTracking = lazyWithRetry(
   () => import("./pages/OrderTracking")
 );
-const Returns = lazy(() => import("./pages/Returns"));
+const Returns = lazyWithRetry(() => import("./pages/Returns"));
 
 /* ============================================================
    ADMIN
 ============================================================ */
 
-const AdminDashboard = lazy(
+const AdminDashboard = lazyWithRetry(
   () => import("./pages/admin/AdminDashboard")
 );
 
-const AdminProducts = lazy(
+const AdminProducts = lazyWithRetry(
   () => import("./pages/admin/AdminProducts")
 );
 
-const AdminProductForm = lazy(
+const AdminProductForm = lazyWithRetry(
   () => import("./pages/admin/AdminProductForm")
 );
 
-const AdminOrders = lazy(
+const AdminOrders = lazyWithRetry(
   () => import("./pages/admin/AdminOrders")
 );
 
-const AdminCoupons = lazy(
+const AdminCoupons = lazyWithRetry(
   () => import("./pages/admin/AdminCoupons")
 );
 
-const AdminManagers = lazy(
+const AdminManagers = lazyWithRetry(
   () => import("./pages/admin/AdminManagers")
 );
 
-const AdminCancellations = lazy(
+const AdminCancellations = lazyWithRetry(
   () => import("./pages/admin/AdminCancellations")
 );
-const AdminReturns = lazy(() => import("./pages/admin/AdminReturns"));
+const AdminReturns = lazyWithRetry(() => import("./pages/admin/AdminReturns"));
 
-const AdminFlashSale = lazy(
+const AdminFlashSale = lazyWithRetry(
   () => import("./pages/admin/AdminFlashSale")
 );
 
-const AdminReviews = lazy(
+const AdminReviews = lazyWithRetry(
   () => import("./pages/admin/AdminReviews")
 );
 
-const AdminMaintenance = lazy(
+const AdminMaintenance = lazyWithRetry(
   () => import("./pages/admin/AdminMaintenance")
 );
 
-const AdminReels = lazy(
+const AdminReels = lazyWithRetry(
   () => import("./pages/admin/AdminReels")
 );
-const AdminComplaints = lazy(
+const AdminComplaints = lazyWithRetry(
   () => import("./pages/admin/AdminComplaints")
 );
-const AdminHero = lazy(
+const AdminHero = lazyWithRetry(
   () => import("./pages/admin/AdminHero")
 );
 
