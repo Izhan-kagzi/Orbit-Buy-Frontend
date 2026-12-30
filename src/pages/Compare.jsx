@@ -6,14 +6,6 @@ import { HiSparkles } from "react-icons/hi2";
 import { useCompare } from "../context/CompareContext";
 import { getImageUrl } from "../services/api";
 import api from "../services/api";
-import ProductCard from "../components/ProductCard/ProductCard";
-
-const PRODUCT_FILTERS = [
-  { label: "Shop All", value: "all" },
-  { label: "Sale", value: "sale" },
-  { label: "Best Sellers", value: "best-sellers" },
-  { label: "New Arrivals", value: "new-arrivals" },
-];
 
 const formatPrice = (price) => `₹${Number(price || 0).toLocaleString("en-IN")}`;
 
@@ -51,35 +43,9 @@ const Compare = () => {
   const [followUpMessages, setFollowUpMessages] = useState([]);
   const [followUpLoading, setFollowUpLoading] = useState(false);
   const [followUpError, setFollowUpError] = useState("");
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [browseProducts, setBrowseProducts] = useState([]);
-  const [browseLoading, setBrowseLoading] = useState(true);
   const compareKey = compareItems.map((p) => p.id).join(",");
   const compareKeyRef = useRef(compareKey);
   compareKeyRef.current = compareKey;
-
-  useEffect(() => {
-    let cancelled = false;
-    setBrowseLoading(true);
-
-    const params = new URLSearchParams({ limit: "8", page: "1" });
-    if (activeFilter === "sale") params.set("onSale", "true");
-    if (activeFilter === "best-sellers") params.set("bestSeller", "true");
-    if (activeFilter === "new-arrivals") params.set("newArrival", "true");
-
-    api.get(`/products?${params.toString()}`)
-      .then((res) => {
-        if (!cancelled) setBrowseProducts(Array.isArray(res.products) ? res.products : []);
-      })
-      .catch(() => {
-        if (!cancelled) setBrowseProducts([]);
-      })
-      .finally(() => {
-        if (!cancelled) setBrowseLoading(false);
-      });
-
-    return () => { cancelled = true; };
-  }, [activeFilter]);
 
   useEffect(() => {
     setFollowUpMessages([]);
@@ -191,41 +157,6 @@ const Compare = () => {
           </button>
         )}
       </div>
-
-      <section className="mb-12" aria-label="Browse products to compare">
-        <div className="mb-5">
-          <h2 className="text-2xl font-serif text-brand-dark">Find products to compare</h2>
-          <p className="text-sm text-gray-500 mt-1">Choose a collection, then add products with the compare button.</p>
-        </div>
-        <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Product collection filter">
-          {PRODUCT_FILTERS.map((filter) => (
-            <button
-              key={filter.value}
-              type="button"
-              onClick={() => setActiveFilter(filter.value)}
-              aria-pressed={activeFilter === filter.value}
-              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
-                activeFilter === filter.value
-                  ? "bg-brand-dark text-white"
-                  : "border border-gray-200 text-gray-600 hover:border-brand-primary hover:text-brand-primary"
-              }`}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
-        {browseLoading ? (
-          <p className="py-8 text-center text-gray-500" role="status">Loading products…</p>
-        ) : browseProducts.length ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {browseProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        ) : (
-          <p className="py-8 text-center text-gray-500">No products found in this collection.</p>
-        )}
-      </section>
 
       {compareItems.length < 2 ? (
         <div className="rounded-2xl bg-gray-50 p-8 text-center mb-10">
