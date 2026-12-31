@@ -38,7 +38,6 @@ const Compare = () => {
   const [aiResult, setAiResult] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
-  const [priorityInput, setPriorityInput] = useState("");
   const [followUp, setFollowUp] = useState("");
   const [followUpMessages, setFollowUpMessages] = useState([]);
   const [followUpLoading, setFollowUpLoading] = useState(false);
@@ -52,7 +51,6 @@ const Compare = () => {
     setFollowUp("");
     setFollowUpError("");
     setFollowUpLoading(false);
-    setPriorityInput("");
     if (compareItems.length < 2) {
       setAiResult(null);
       setAiLoading(false);
@@ -115,32 +113,6 @@ const Compare = () => {
     }
   };
 
-  const personalizeComparison = async (event) => {
-    event.preventDefault();
-    const needs = priorityInput.trim();
-    if (!needs || compareItems.length < 2 || aiLoading) return;
-
-    const requestCompareKey = compareKey;
-    setAiLoading(true);
-    setAiError("");
-    setFollowUpMessages([]);
-    try {
-      const data = await api.post("/ai/compare", {
-        productIds: compareItems.map((product) => product.id),
-        needs,
-      });
-      if (!data?.success) throw new Error(data?.message || "Couldn't personalize this comparison.");
-      if (compareKeyRef.current !== requestCompareKey) return;
-      setAiResult({ ...(data.comparison || {}), products: data.products || [] });
-    } catch (err) {
-      if (compareKeyRef.current === requestCompareKey) {
-        setAiError(err.message || "Couldn't personalize this comparison.");
-      }
-    } finally {
-      if (compareKeyRef.current === requestCompareKey) setAiLoading(false);
-    }
-  };
-
   return (
     <div className="max-w-6xl mx-auto px-5 lg:px-8 py-16">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
@@ -200,28 +172,6 @@ const Compare = () => {
                 );
               })}
             </div>
-
-            <form onSubmit={personalizeComparison} className="mb-6 rounded-2xl border border-white/15 bg-white/5 p-4 sm:flex sm:items-center sm:gap-3">
-              <div className="mb-3 sm:mb-0 sm:flex-1">
-                <label htmlFor="comparison-priorities" className="block text-sm font-semibold text-white">What matters most to you?</label>
-                <p className="mt-1 text-xs text-gray-300">We’ll update the Best Fit winner for your use case.</p>
-              </div>
-              <input
-                id="comparison-priorities"
-                value={priorityInput}
-                onChange={(event) => setPriorityInput(event.target.value)}
-                maxLength={400}
-                placeholder="Daily wear, lower price, more size choices…"
-                className="h-11 w-full rounded-full border border-white/20 bg-white px-4 text-sm text-brand-dark outline-none focus:border-brand-tan sm:w-72"
-              />
-              <button
-                type="submit"
-                disabled={aiLoading || !priorityInput.trim()}
-                className="mt-2 h-11 w-full rounded-full bg-brand-tan px-5 text-sm font-semibold text-brand-dark transition hover:bg-white disabled:opacity-50 sm:mt-0 sm:w-auto"
-              >
-                {aiLoading ? "Updating…" : "Personalize"}
-              </button>
-            </form>
 
             {aiResult.recommendation && (
               <div className="flex items-start gap-3 bg-brand-tan/20 border border-brand-tan/40 rounded-2xl p-5">
