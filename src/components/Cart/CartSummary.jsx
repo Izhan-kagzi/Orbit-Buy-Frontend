@@ -1,12 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_CHARGE, getAmountUntilFreeShipping } from "../../constants/shipping";
 
 const CartSummary = () => {
   const navigate = useNavigate();
   const { cartItems, cartTotal } = useCart();
 
   const subtotal = cartTotal;
-  const shipping = subtotal > 999 ? 0 : 99;
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_CHARGE;
   const tax = Math.round(subtotal * 0.05);
   const total = subtotal + shipping + tax;
 
@@ -81,7 +82,7 @@ const CartSummary = () => {
         <p className="mt-5 text-center text-sm text-gray-500">
           Add{" "}
           <span className="font-semibold text-brand-primary">
-            ₹{1000 - subtotal}
+            ₹{getAmountUntilFreeShipping(subtotal).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
           </span>{" "}
           more to get
           <span className="font-semibold text-green-600">

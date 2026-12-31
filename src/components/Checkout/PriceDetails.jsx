@@ -1,3 +1,5 @@
+import { FREE_SHIPPING_THRESHOLD, getAmountUntilFreeShipping } from "../../constants/shipping";
+
 const PriceDetails = ({
   subtotal = 0,
   shipping = 0,
@@ -86,14 +88,17 @@ const PriceDetails = ({
 
       </div>
 
-      {shipping === 0 && (
+      {shipping === 0 ? (
         <div className="mt-6 rounded-lg bg-green-50 border border-green-200 p-4">
-
           <p className="text-sm text-green-700 font-medium">
-            🎉 Congratulations! Your order qualifies
-            for FREE shipping.
+            Congratulations! Your order qualifies for free delivery.
           </p>
-
+        </div>
+      ) : (
+        <div className="mt-6 rounded-lg bg-blue-50 border border-blue-200 p-4">
+          <p className="text-sm text-blue-900">
+            Add <strong>₹{getAmountUntilFreeShipping(subtotal).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong> more to get free delivery on orders of ₹{FREE_SHIPPING_THRESHOLD.toLocaleString("en-IN")} or more.
+          </p>
         </div>
       )}
 

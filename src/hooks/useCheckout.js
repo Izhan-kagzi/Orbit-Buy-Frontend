@@ -2,10 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "../context/CartContext";
 import { useAuthContext } from "../context/AuthContext";
 import api from "../services/api";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_CHARGE } from "../constants/shipping";
 
 const TAX_RATE = 0.05;
-const SHIPPING_CHARGE = 99;
-const FREE_SHIPPING_THRESHOLD = 999;
 
 const useCheckout = () => {
   const { cartItems, clearCart } = useCart();
@@ -88,7 +87,7 @@ const useCheckout = () => {
   const tax = useMemo(() => subtotal * TAX_RATE, [subtotal]);
 
   const shippingCharge = useMemo(
-    () => (subtotal > FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_CHARGE),
+    () => (subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_CHARGE),
     [subtotal]
   );
 

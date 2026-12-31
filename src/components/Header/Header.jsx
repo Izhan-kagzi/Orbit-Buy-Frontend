@@ -9,7 +9,7 @@ import {
 const announcements = [
   {
     icon: <FiTruck />,
-    text: "FREE SHIPPING ON ORDERS ABOVE ₹999",
+    text: "FREE DELIVERY ON ORDERS OF ₹2,000 OR MORE",
   },
   {
     icon: <FiRefreshCw />,

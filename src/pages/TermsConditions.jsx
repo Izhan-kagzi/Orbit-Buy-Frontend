@@ -38,7 +38,7 @@ const sections = [
     number: "05",
     title: "Shipping & Delivery",
     icon: FiArrowUpRight,
-    body: "Delivery timelines shown at checkout are estimates. Orders over ₹999 qualify for free shipping; a flat shipping charge applies below that threshold.",
+    body: "Delivery timelines shown at checkout are estimates. Orders worth ₹2,000 or more qualify for free shipping; a flat ₹99 shipping charge applies below that threshold.",
   },
   {
     number: "06",

@@ -5,10 +5,9 @@ import toast from "react-hot-toast";
 import { useCart } from "../context/CartContext";
 import { getImageUrl } from "../services/api";
 import { enableOrderNotifications, notificationsSupported } from "../utils/pushNotifications";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_CHARGE, getAmountUntilFreeShipping } from "../constants/shipping";
 
 const TAX_RATE = 0.05;
-const FREE_SHIPPING_THRESHOLD = 999;
-const SHIPPING_CHARGE = 99;
 
 const Cart = () => {
   const {
@@ -19,7 +18,7 @@ const Cart = () => {
     decreaseQuantity,
   } = useCart();
 
-  const shipping = cartTotal > FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_CHARGE;
+  const shipping = cartTotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_CHARGE;
   const tax = cartTotal * TAX_RATE;
   const total = cartTotal + shipping + tax;
 
@@ -129,6 +128,16 @@ const Cart = () => {
                       <span>GST (5%)</span>
                       <span>₹{tax.toFixed(2)}</span>
                     </div>
+
+                    {shipping > 0 ? (
+                      <p className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900">
+                        Add <strong>₹{getAmountUntilFreeShipping(cartTotal).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong> more to get free delivery.
+                      </p>
+                    ) : (
+                      <p className="rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
+                        Your cart qualifies for free delivery!
+                      </p>
+                    )}
 
                     <hr className="border-gray-200" />
 

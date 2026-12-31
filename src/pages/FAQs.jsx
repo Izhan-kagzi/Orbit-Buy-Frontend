@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     q: "Is shipping free?",
-    a: "Yes — orders over ₹999 ship free. Orders below that have a flat ₹99 shipping charge, shown clearly at checkout before you pay.",
+    a: "Orders worth ₹2,000 or more get free delivery. Orders below ₹2,000 have a flat ₹99 shipping charge, shown clearly at checkout before you pay.",
   },
   {
     q: "What payment methods do you accept?",
