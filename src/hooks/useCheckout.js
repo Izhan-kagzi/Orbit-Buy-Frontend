@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCart } from "../context/CartContext";
+import { useAuthContext } from "../context/AuthContext";
 import api from "../services/api";
 
 const TAX_RATE = 0.05;
@@ -8,6 +9,7 @@ const FREE_SHIPPING_THRESHOLD = 999;
 
 const useCheckout = () => {
   const { cartItems, clearCart } = useCart();
+  const { user, refreshUser } = useAuthContext();
 
   const [shippingData, setShippingData] = useState({
     firstName: "",
@@ -45,6 +47,36 @@ const useCheckout = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [placing, setPlacing] = useState(false);
   const [lastOrder, setLastOrder] = useState(null);
+
+  useEffect(() => {
+    if (!user) return;
+    const [firstName = "", ...rest] = String(user.name || "").split(" ");
+    setShippingData((current) => current.address ? current : {
+      ...current,
+      firstName,
+      lastName: rest.join(" "),
+      email: user.email || "",
+      phone: user.mobile || "",
+    });
+  }, [user]);
+
+  const saveAddress = async (label) => {
+    if (!user) throw new Error("Please log in to save an address.");
+    if (!shippingData.address || !shippingData.city || !shippingData.pincode || !shippingData.phone) {
+      throw new Error("Fill in the address, city, PIN code and phone number first.");
+    }
+    const address = { ...shippingData, id: crypto.randomUUID(), label: label.trim() || "Home" };
+    await api.put("/auth/me", { savedAddresses: [...(user.savedAddresses || []), address] });
+    await refreshUser();
+    return address;
+  };
+
+  const removeSavedAddress = async (id) => {
+    await api.put("/auth/me", {
+      savedAddresses: (user?.savedAddresses || []).filter((address) => address.id !== id),
+    });
+    await refreshUser();
+  };
 
   const subtotal = useMemo(() => {
     return cartItems.reduce(
@@ -137,6 +169,9 @@ const useCheckout = () => {
 
     shippingData,
     setShippingData,
+    savedAddresses: user?.savedAddresses || [],
+    saveAddress,
+    removeSavedAddress,
 
     billingData,
     setBillingData,

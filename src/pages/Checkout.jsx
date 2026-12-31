@@ -19,6 +19,9 @@ const Checkout = () => {
   const {
     shippingData,
     setShippingData,
+    savedAddresses,
+    saveAddress,
+    removeSavedAddress,
 
     billingData,
     setBillingData,
@@ -111,6 +114,23 @@ const Checkout = () => {
             <ShippingAddress
               shippingData={shippingData}
               setShippingData={setShippingData}
+              savedAddresses={savedAddresses}
+              onRemoveSavedAddress={async (id) => {
+                try {
+                  await removeSavedAddress(id);
+                  toast.success("Saved address removed.");
+                } catch (error) {
+                  toast.error(error.message || "Couldn't remove address.");
+                }
+              }}
+              onSaveAddress={async (label) => {
+                try {
+                  await saveAddress(label);
+                  toast.success("Address saved for next time.");
+                } catch (error) {
+                  toast.error(error.message || "Couldn't save address.");
+                }
+              }}
             />
 
             <BillingForm
