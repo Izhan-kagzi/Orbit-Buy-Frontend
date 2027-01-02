@@ -3,6 +3,7 @@ import { FiBell, FiChevronRight, FiMinus, FiPlus, FiTrash2 } from "react-icons/f
 import toast from "react-hot-toast";
 
 import { useCart } from "../context/CartContext";
+import BeforeYouGo from "../components/Cart/BeforeYouGo";
 import { getImageUrl } from "../services/api";
 import { enableOrderNotifications, notificationsSupported } from "../utils/pushNotifications";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_CHARGE, getAmountUntilFreeShipping } from "../constants/shipping";
@@ -97,6 +98,8 @@ const Cart = () => {
                     </div>
                   ))}
                 </div>
+
+                <BeforeYouGo />
 
                 <div className="mt-8">
                   <Link
