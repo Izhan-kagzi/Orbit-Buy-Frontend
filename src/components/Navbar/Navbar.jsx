@@ -241,276 +241,114 @@ const othersMenu = [
    DESKTOP DROPDOWN
 ============================================================ */
 
-const DesktopDropdown = ({ label, items }) => (
-  <div className="relative group">
-    {/* MENU BUTTON */}
-    <button
-      type="button"
-      className="
-        flex items-center gap-1.5
-        uppercase text-xs xl:text-sm
-        tracking-widest font-semibold
-        text-white/80 hover:text-white
-        transition-colors py-2
-      "
-      aria-haspopup="true"
-    >
-      {label}
+const DesktopDropdown = ({ label, items }) => {
+  const isEditorial = label === "Men" || label === "Women";
 
-      <FiChevronDown
-        size={14}
-        className="
-          text-brand-tan
-          transition-transform duration-300
-          group-hover:rotate-180
-        "
-      />
-    </button>
-
-    {/* MEGA MENU */}
-    <div
-      className="
-        fixed
-        left-1/2
-        -translate-x-1/2
-        top-[4.7rem]
-        pt-4
-        w-[min(900px,calc(100vw-2rem))]
-        opacity-0
-        invisible
-        group-hover:opacity-100
-        group-hover:visible
-        transition-all
-        duration-200
-        translate-y-2
-        group-hover:translate-y-0
-        z-50
-      "
-    >
-      
-<div
-  className="
-    bg-white
-    rounded-2xl
-    shadow-2xl
-    border border-gray-100
-    overflow-hidden
-    max-h-[80vh]
-    overflow-y-auto
-    overscroll-contain
-  "
->
-
-        {/* TOP ACCENT */}
-        <div
-          className="
-            h-1
-            w-full
-            bg-gradient-to-r
-            from-brand-dark
-            via-brand-primary
-            to-brand-tan
-          "
+  return (
+    <div className="relative group/menu">
+      <button
+        type="button"
+        className="relative flex items-center gap-2 py-3 text-xs xl:text-sm font-semibold uppercase tracking-[0.16em] text-white/80 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:text-brand-tan"
+        aria-haspopup="true"
+      >
+        {label}
+        <FiChevronDown
+          size={14}
+          className="text-brand-tan transition-transform duration-300 group-hover/menu:rotate-180 group-focus-within/menu:rotate-180"
         />
+        <span className="absolute bottom-1 left-0 h-px w-0 bg-brand-tan transition-all duration-300 group-hover/menu:w-full" />
+      </button>
 
-        {/* HEADER */}
-        <div className="px-6 pt-5 pb-3">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-gray-400 font-semibold">
-            Explore
-          </p>
+      <div className="invisible absolute left-1/2 top-full z-[70] w-[min(980px,calc(100vw-2rem))] -translate-x-1/2 translate-y-3 pt-4 opacity-0 transition-all duration-300 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100 group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white shadow-[0_24px_70px_rgba(0,0,0,0.25)]">
+          <div className="grid grid-cols-[230px_minmax(0,1fr)]">
+            {/* EDITORIAL INTRO PANEL */}
+            <div className="relative flex min-h-[330px] flex-col justify-between overflow-hidden bg-brand-dark p-7 text-white">
+              <div className="pointer-events-none absolute -right-16 -top-12 h-48 w-48 rounded-full border border-brand-tan/20" />
+              <div className="pointer-events-none absolute -right-8 -top-4 h-32 w-32 rounded-full border border-brand-tan/20" />
+              <div className="relative">
+                <span className="mb-5 inline-flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.28em] text-brand-tan">
+                  <span className="h-px w-6 bg-brand-tan" /> Orbit Buy Edit
+                </span>
+                <h3 className="max-w-[170px] font-logo text-3xl font-bold leading-tight">
+                  {label} <span className="text-brand-tan">Collection</span>
+                </h3>
+                <p className="mt-4 max-w-[175px] text-xs leading-6 text-white/60">
+                  {label === "Men" && "Elevated essentials and considered pieces for every side of your style."}
+                  {label === "Women" && "Discover confident silhouettes, timeless details and effortless everyday style."}
+                  {label === "Shop" && "Explore the latest arrivals, customer favourites and the complete collection."}
+                  {label === "About" && "Get to know our story, our values and the people behind Orbit Buy."}
+                  {label === "Others" && "Everything you need for a smooth and effortless shopping experience."}
+                </p>
+              </div>
+              <div className="relative mt-8 border-t border-white/10 pt-4">
+                <p className="text-[9px] uppercase tracking-[0.22em] text-white/40">Curated for your everyday</p>
+                <div className="mt-2 h-px w-12 bg-brand-tan" />
+              </div>
+            </div>
 
-          <h3 className="text-xl font-bold text-gray-900">
-            {label} Collection
-          </h3>
-        </div>
+            {/* CATEGORY GRID */}
+            <div className="min-w-0 p-5 sm:p-6">
+              <div className="mb-5 flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.25em] text-brand-primary">Discover more</p>
+                  <h4 className="mt-1 text-lg font-bold text-gray-900">Explore {label}</h4>
+                </div>
+                <span className="hidden text-[10px] uppercase tracking-widest text-gray-400 sm:block">{String(items.length).padStart(2, "0")} categories</span>
+              </div>
 
-        {/* PRODUCTS */}
-        <div className="px-5 pb-6">
-          <div
-            className={`
-              grid gap-3
-              ${
-                items.length >= 7
-                  ? "grid-cols-4"
-                  : items.length >= 4
-                  ? "grid-cols-4"
-                  : "grid-cols-3"
-              }
-            `}
-          >
-            {items.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.name}
-                  to={item.path}
-                  className="
-                    group/card
-                    rounded-xl
-                    overflow-hidden
-                    border border-gray-100
-                    bg-white
-                    hover:border-gray-200
-                    hover:shadow-lg
-                    transition-all
-                    duration-300
-                  "
-                >
-                  {/* IMAGE */}
-                  <div
-                    className="
-                      relative
-                      h-32
-                      xl:h-36
-                      bg-gray-100
-                      overflow-hidden
-                    "
-                  >
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        loading="eager"
-                        className="
-                          w-full
-                          h-full
-                          object-cover
-                          transition-transform
-                          duration-500
-                          group-hover/card:scale-110
-                        "
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      <div
-                        className="
-                          w-full h-full
-                          flex items-center justify-center
-                          bg-gray-100
-                        "
-                      >
-                        {Icon && (
-                          <Icon
-                            size={30}
-                            className="text-gray-400"
+              <div className={`grid gap-3 ${items.length >= 7 ? "grid-cols-3 xl:grid-cols-4" : items.length >= 4 ? "grid-cols-3" : "grid-cols-2"}`}>
+                {items.map((item, index) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.name}
+                      to={item.path}
+                      className="group/card min-w-0 overflow-hidden rounded-xl border border-gray-100 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand-tan/50 hover:shadow-[0_12px_28px_rgba(0,0,0,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                    >
+                      <div className="relative h-24 overflow-hidden bg-gray-100 sm:h-28 xl:h-32">
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-110"
+                            onError={(e) => { e.currentTarget.style.display = "none"; }}
                           />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                            {Icon && <Icon size={28} className="text-brand-primary/60" />}
+                          </div>
                         )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70" />
+                        <span className="absolute bottom-2 right-2 flex h-7 w-7 translate-y-1 items-center justify-center rounded-full bg-white text-brand-dark opacity-0 shadow transition-all duration-300 group-hover/card:translate-y-0 group-hover/card:opacity-100">↗</span>
+                        <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-gray-600">{String(index + 1).padStart(2, "0")}</span>
                       </div>
-                    )}
+                      <div className="px-3 py-3">
+                        <h5 className="truncate text-xs font-bold text-gray-900 transition-colors group-hover/card:text-brand-primary">{item.name}</h5>
+                        {item.desc && <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-gray-400">{item.desc}</p>}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
 
-                    {/* HOVER OVERLAY */}
-                    <div
-                      className="
-                        absolute inset-0
-                        bg-black/0
-                        group-hover/card:bg-black/10
-                        transition-colors
-                        duration-300
-                      "
-                    />
-
-                    {/* ARROW */}
-                    <span
-                      className="
-                        absolute
-                        right-2
-                        bottom-2
-                        w-7
-                        h-7
-                        rounded-full
-                        bg-white/90
-                        backdrop-blur
-                        flex items-center justify-center
-                        opacity-0
-                        translate-y-2
-                        group-hover/card:opacity-100
-                        group-hover/card:translate-y-0
-                        transition-all
-                        duration-300
-                      "
-                    >
-                      <span className="text-gray-800 text-sm">
-                        →
-                      </span>
-                    </span>
-                  </div>
-
-                  {/* CONTENT */}
-                  <div className="px-3 py-3">
-                    <h4
-                      className="
-                        text-sm
-                        font-bold
-                        text-gray-900
-                        group-hover/card:text-brand-primary
-                        transition-colors
-                      "
-                    >
-                      {item.name}
-                    </h4>
-
-                    {item.desc && (
-                      <p
-                        className="
-                          mt-1
-                          text-[11px]
-                          leading-4
-                          text-gray-400
-                          line-clamp-2
-                        "
-                      >
-                        {item.desc}
-                      </p>
-                    )}
-                  </div>
+              <div className="mt-5 flex items-center justify-between border-t border-gray-100 pt-4">
+                <p className="text-[10px] text-gray-400">Thoughtfully selected. Made to be yours.</p>
+                <Link
+                  to={label === "Men" ? "/search?q=men" : label === "Women" ? "/search?q=women" : "/shop"}
+                  className="group/all inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-primary transition-colors hover:text-brand-dark"
+                >
+                  View all <span className="transition-transform duration-200 group-hover/all:translate-x-1">→</span>
                 </Link>
-              );
-            })}
+              </div>
+            </div>
           </div>
-        </div>
-
-        {/* FOOTER */}
-        <div
-          className="
-            px-6 py-3
-            bg-gray-50
-            border-t border-gray-100
-            flex items-center justify-between
-          "
-        >
-          <span className="text-[11px] text-gray-400">
-            Discover the latest styles
-          </span>
-
-          <Link
-  to={
-    label === "Men"
-      ? "/search?q=men"
-      : label === "Women"
-      ? "/search?q=women"
-      : "/shop"
-  }
-  className="
-    text-xs
-    font-bold
-    uppercase
-    tracking-wider
-    text-brand-primary
-    hover:text-brand-dark
-    transition-colors
-  "
->
-  View All →
-</Link>
-
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ============================================================
    MOBILE DROPDOWN
