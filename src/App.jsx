@@ -153,6 +153,7 @@ const ForgotPassword = lazyWithRetry(
 const Contact = lazyWithRetry(() => import("./pages/Contact"));
 const CustomerCare = lazyWithRetry(() => import("./pages/CustomerCare"));
 const About = lazyWithRetry(() => import("./pages/About"));
+const Stories = lazyWithRetry(() => import("./pages/Stories"));
 
 const PrivacyPolicy = lazyWithRetry(
   () => import("./pages/PrivacyPolicy")
@@ -663,6 +664,8 @@ function App() {
                   path="/customer-care"
                   element={<CustomerCare />}
                 />
+                <Route path="/stories" element={<Stories />} />
+                <Route path="/stories/:slug" element={<Stories />} />
                 <Route
                   path="/about"
                   element={<About />}

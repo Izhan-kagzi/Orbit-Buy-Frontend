@@ -915,6 +915,17 @@ const Navbar = () => {
               <DesktopDropdown label="Others" items={othersMenu} />
 
 
+              <NavLink
+                to="/stories"
+                className={({ isActive }) =>
+                  `uppercase text-xs xl:text-sm tracking-widest font-semibold transition-colors py-2 ${
+                    isActive ? "text-brand-tan font-bold" : "text-white/80 hover:text-white"
+                  }`
+                }
+              >
+                Stories
+              </NavLink>
+
               {/* REVIEWS */}
               
               <a
@@ -1511,6 +1522,14 @@ const Navbar = () => {
 
                 <MobileDropdown label="Others" items={othersMenu} onNavigate={closeMenu} />
 
+
+                <Link
+                  to="/stories"
+                  onClick={closeMenu}
+                  className="uppercase text-sm font-bold tracking-wider text-white py-3 border-b border-white/10"
+                >
+                  Stories
+                </Link>
 
                 {/* REVIEWS */}
 
