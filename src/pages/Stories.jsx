@@ -11,6 +11,8 @@ import mens from "../assets/banners/mens-collection.webp";
 import womens from "../assets/banners/womens-collection.webp";
 import arrivals from "../assets/banners/new-arrival-banner.webp";
 
+import heroImage from "../assets/banners/stories-hero.webp";
+
 // Edit titles and text here. The first six show before "Load more".
 const stories = [
   { slug: "winter-whites", tag: "Style", title: "How to Style Winter Whites", image: whites,
@@ -55,6 +57,21 @@ const Grid = ({ items }) => (
   </div>
 );
 
+const Hero = () => {
+  const story = stories[0];
+  return (
+    <Link to={`/stories/${story.slug}`} className="relative flex min-h-[520px] items-end overflow-hidden bg-brand-dark md:min-h-[640px]">
+      <img src={heroImage} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent md:bg-gradient-to-r md:from-black/75" />
+      <div className="relative max-w-2xl px-6 pb-12 text-white md:px-16 md:pb-20">
+        <span className="inline-block rounded-full border border-white px-6 py-2 text-sm">{story.tag}</span>
+        <h2 className="mt-5 text-4xl font-semibold leading-tight md:text-7xl">{story.title}</h2>
+        <p className="mt-6 text-lg md:text-2xl">Build an easy winter wardrobe around white, cream and ivory with this style guide.</p>
+      </div>
+    </Link>
+  );
+};
+
 export default function Stories() {
   const { slug } = useParams();
   const [count, setCount] = useState(6);
@@ -79,7 +96,9 @@ export default function Stories() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-12">
+    <main>
+      <Hero />
+      <div className="mx-auto max-w-7xl px-5 py-12">
       <header className="border-t-[12px] border-brand-dark pt-8">
         <h1 className="font-serif text-6xl text-brand-dark md:text-8xl">Orbit Buy Stories</h1>
         <p className="mt-4 max-w-xl text-lg text-gray-600">Styling ideas, fit advice and care tips for the clothes you wear.</p>
@@ -95,6 +114,7 @@ export default function Stories() {
           </button>
         </div>
       )}
+      </div>
     </main>
   );
 }
